@@ -1,43 +1,49 @@
-# MyConstructionManager — Construction Management Dashboard SaaS
+# MyConstructionManager — Construction Management Dashboard (Application Code)
 
-A SaaS offering for construction management, designed for the **Indian market**.
+Application code repository for the construction management dashboard SaaS (Indian market).
 
-## Vision
-A mobile-first, GST-compliant construction management dashboard that helps Indian contractors, developers, and site teams manage projects, labor, materials, invoicing, and payments — built for the realities of Indian construction (fragmented SMEs, cash-flow/retention challenges, regional languages, UPI payments).
+## Split of repos
 
-## Agent Team (designed via aidlc)
+| Repository | Purpose |
+|------------|---------|
+| `MyConstructionManager` (this repo) | **Application code only** — backend (FastAPI), frontend (React/Vite), Docker, CI/CD |
+| `MyConstructionManagerAIDLC` | PRD, specs, AIDLC workspace, design, architecture |
 
-This project was specified and designed by a parallel agent team using [AIDLC](https://github.com/aidlc-io/aidlc):
+## What's here
 
-| Agent | Role |
-|-------|------|
-| `market-researcher` | Indian construction market segmentation, pain points, buyer behavior |
-| `competitor-analyst` | Global + Indian competitor landscape, gap analysis |
-| `product-manager` | PRD, feature spec, user stories, success metrics |
-| `ux-ui-designer` | Wireframes, design system, mobile field UX, localization |
-| `solutions-architect` | Tech stack, data model, API, infra, mobile strategy |
-| `indian-market-adaptor` | GST, INR/UPI, localization, compliance, India GTM |
+- `backend/` — FastAPI API (`main.py`, `requirements.txt`)
+- `frontend/` — React + Vite frontend
+- `Dockerfile` — multi-stage build (frontend builder, backend builder, runtime)
+- `.dockerignore` — excludes node_modules, caches, secrets
+- `docker-compose.yml` — local development
+- `.env.example` — env vars + premium feature flags
+- `.github/workflows/ci-cd.yml` — CI/CD: lint/test → build/push Docker image → GitHub release on tags
 
-Workspace config: `.aidlc/workspace.yaml`
+## Docker Hub
 
-## Spec Documents
+Images are published to: `docker.io/prasoldo-hakpure/myconstructionmanager`
 
-| Area | Path |
-|------|------|
-| Market research | `docs/market-research/` |
-| Competitor analysis | `docs/competitor-analysis/` |
-| Product specs | `docs/specs/` |
-| UX/UI design | `docs/design/` |
-| Architecture | `docs/architecture/` |
-| Indian market adaptations | `docs/indian-market/` |
+Tags:
+- `latest` — default branch (master)
+- `<semver>` — version releases from git tags (`v*`)
 
-## Getting Started
+## Premium features (feature flags)
 
-Spec documents are authored by the agent team. Once specs are complete, implementation will be scaffolded from `docs/specs/`.
+Premium features are gated behind flags in `.env` and enabled downstream for premium customers by:
+
+https://github.com/0NEX/0NEX-ProjectManager
+
+This downstream consumer builds on the Docker image released from this repo and toggles premium features via `FEATURE_FLAGS`:
+
+- `FEATURE_FLAG_MULTI_PROJECT_PORTFOLIO`
+- `FEATURE_FLAG_E_INVOICING_IRN`
+- `FEATURE_FLAG_SSO_AUDIT_LOGS`
+- `FEATURE_FLAG_API_ACCESS`
+- `FEATURE_FLAG_DOCUMENT_APPROVAL_WORKFLOWS`
 
 ## Versioning
 
-Source is versioned in GitHub: `https://github.com/prasadlohakpure/MyConstructionManager.git`
+Application code is versioned via git tags (`v1.0.0`, etc.). Each tag triggers a Docker Hub build + GitHub release.
 
 Branch: `master`
 

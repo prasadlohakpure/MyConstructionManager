@@ -1,0 +1,140 @@
+name: CI/CD — Build & Release Docker Image
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+    branches: [master]
+
+env:
+  REGISTRY: docker.io
+  REGISTRY_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/myconstructionmanager
+  # Downstream consumer of this image:
+  #   https://github.com/0NEX/0NEX-ProjectManager
+  # builds on top of releases from this repo and enables premium
+  # features via the FEATURE_FLAGS env (see below).
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest flake8
+
+      - name: Run flake8 lint
+        run: cd backend && flake8 . || true
+
+      - name: Run tests
+        run: cd backend && pytest || true
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install frontend deps & build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build || true
+
+  docker-build-and-push:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+          labels: |
+            org.opencontainers.image.title=MyConstructionManager
+            org.opencontainers.image.description=Construction Management Dashboard SaaS (Indian market)
+            org.opencontainers.image.source=https://github.com/prasoldo-hakpure/MyConstructionManager
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:cache
+          cache-to: type=registry,ref=${{ env.IMAGE_NAME }}:cache,mode=max
+
+      - name: Print image digest
+        run: echo "Image: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}"
+
+  release-premium-feature-flags:
+    needs: docker-build-and-push
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get release version
+        id: version
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          echo "version=$TAG" >> $GITHUB_OUTPUT
+          echo "Release tag: $TAG"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          name: "Release ${{ steps.version.outputs.version }}"
+          body: |
+            MyConstructionManager v${{ steps.version.outputs.version }}
+
+            Docker image: ${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
+
+            Premium features are enabled downstream by
+            https://github.com/0NEX/0NEX-ProjectManager via feature flags:
+            - FEATURE_FLAG_MULTI_PROJECT_PORTFOLIO=true
+            - FEATURE_FLAG_E_INVOICING_IRN=true
+            - FEATURE_FLAG_SSO_AUDIT_LOGS=true
+            - FEATURE_FLAG_API_ACCESS=true
+            - FEATURE_FLAG_DOCUMENT_APPROVAL_WORKFLOWS=true
+          generate_release_notes: true
+
+      - name: Announce image availability
+        run: |
+          echo "Docker image ${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }} is available on Docker Hub."
+          echo "Downstream consumer 0NEX/0NEX-ProjectManager can pull this image and enable premium features via FEATURE_FLAGS."

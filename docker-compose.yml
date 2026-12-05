@@ -1,0 +1,16 @@
+# MyConstructionManager — Local development
+# Premium features are toggled via FEATURE_FLAGS (see .env.example)
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - ENVIRONMENT=development
+      - PORT=8000
+    restart: unless-stopped

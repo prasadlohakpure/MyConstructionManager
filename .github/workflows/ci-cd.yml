@@ -49,7 +49,7 @@ jobs:
   docker-build-and-push:
     needs: lint-and-test
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && (github.ref_type == 'tag' || github.ref == 'refs/heads/master')
+    if: github.event_name == 'push'
     permissions:
       contents: read
       packages: write
@@ -69,13 +69,10 @@ jobs:
           images: ${{ env.IMAGE_NAME }}
           tags: |
             type=ref,event=branch
-            type=ref,event=pr
             type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable={{is_default_branch}}
           labels: |
             org.opencontainers.image.title=MyConstructionManager
-            org.opencontainers.image.description=Construction Management Dashboard SaaS (Indian market)
             org.opencontainers.image.source=https://github.com/prasoldo-hakpure/MyConstructionManager
             org.opencontainers.image.revision=${{ github.sha }}
 
@@ -89,8 +86,3 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:cache
-          cache-to: type=registry,ref=${{ env.IMAGE_NAME }}:cache,mode=max
-
-      - name: Print image digest
-        run: echo "Image: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tags }}"

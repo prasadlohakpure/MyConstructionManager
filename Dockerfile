@@ -21,7 +21,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --target=/app/backend/deps -r requirements.txt
 COPY backend/ .
 
 # ============================================================
@@ -33,11 +33,13 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8000 \
-    ENVIRONMENT=production
+    ENVIRONMENT=production \
+    PYTHONPATH=/app/backend/deps
 
 # Install runtime deps + curl for healthchecks
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
 
+COPY --from=backend-builder /app/backend/deps ./backend/deps
 COPY --from=backend-builder /app/backend ./backend
 COPY --from=frontend-builder /app/frontend/dist ./backend/static
 RUN useradd -m -s /bin/bash appuser && chown -R appuser:appuser /app

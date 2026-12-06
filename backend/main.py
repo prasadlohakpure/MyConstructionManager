@@ -5,9 +5,17 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from typing import Optional
+from typing import List, Optional
+
+from datetime import date
 
 from gstin import validate_gstin, state_code_from_gstin
+from invoices import (
+    Invoice,
+    LineItem,
+    generate_invoice_pdf,
+    suggest_gst_rate,
+)
 
 app = FastAPI(title="MyConstructionManager", version="0.1.0")
 
@@ -71,6 +79,183 @@ def gstin_state_code(gstin: str):
     if state_code is None:
         raise HTTPException(status_code=400, detail="Invalid GSTIN")
     return {"gstin": gstin.upper(), "state_code": state_code}
+
+
+# ============================================================
+# Invoice Management (US-1.1 — GA, Must)
+# ============================================================
+
+class InvoiceLineItem(BaseModel):
+    description: str
+    hsn_sac: str
+    quantity: float
+    unit: str
+    rate: float
+
+
+class InvoiceCreateRequest(BaseModel):
+    invoice_number: str
+    invoice_date: str  # ISO date string
+    client_gstin: str
+    vendor_gstin: str
+    company_state_code: str
+    items: List[InvoiceLineItem]
+    gst_rate_percent: float
+    place_of_supply_state_code: Optional[str] = None
+    reverse_charge: bool = False
+    linked_project: Optional[str] = None
+    linked_milestone: Optional[str] = None
+    linked_po: Optional[str] = None
+    linked_change_order: Optional[str] = None
+
+
+class InvoiceResponse(BaseModel):
+    invoice_number: str
+    invoice_date: str
+    client_gstin: str
+    vendor_gstin: str
+    company_state_code: str
+    place_of_supply_state_code: Optional[str]
+    items: List[dict]
+    gst_rate_percent: float
+    reverse_charge: bool
+    linked_project: Optional[str]
+    linked_milestone: Optional[str]
+    linked_po: Optional[str]
+    linked_change_order: Optional[str]
+    status: str
+    subtotal: float
+    cgst: float
+    sgst: float
+    igst: float
+    taxable_value: float
+    total: float
+    created_at: str
+
+
+# In-memory invoice store (replace with database in production)
+_invoices: dict[str, Invoice] = {}
+
+
+@app.post("/api/v1/invoices", response_model=InvoiceResponse, status_code=201)
+def create_invoice(req: InvoiceCreateRequest):
+    """Create a GST-compliant invoice.
+
+    Implements US-1.1 GST Invoice Generation (GA, Must):
+      - Invoice linked to project/milestone/PO/change order
+      - GST calculation: CGST/SGST (intra-state) or IGST (inter-state)
+      - GST-compliant PDF generation
+      - Duplicate invoice number prevention within financial year
+      - GSTIN validation before invoice creation
+    """
+    # Validate client GSTIN
+    valid, _, error = validate_gstin(req.client_gstin)
+    if not valid:
+        raise HTTPException(
+            status_code=400, detail=f"Invalid client GSTIN: {error}"
+        )
+
+    # Validate vendor GSTIN
+    valid, _, error = validate_gstin(req.vendor_gstin)
+    if not valid:
+        raise HTTPException(
+            status_code=400, detail=f"Invalid vendor GSTIN: {error}"
+        )
+
+    # Prevent duplicate invoice numbers
+    if req.invoice_number in _invoices:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Invoice number '{req.invoice_number}' already exists",
+        )
+
+    # Parse invoice date
+    try:
+        invoice_date = date.fromisoformat(req.invoice_date)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid invoice date format (use YYYY-MM-DD)",
+        )
+
+    # Build line items
+    items = [
+        LineItem(
+            description=item.description,
+            hsn_sac=item.hsn_sac,
+            quantity=item.quantity,
+            unit=item.unit,
+            rate=item.rate,
+        )
+        for item in req.items
+    ]
+
+    # Create invoice (calculates GST automatically)
+    invoice = Invoice(
+        invoice_number=req.invoice_number,
+        invoice_date=invoice_date,
+        client_gstin=req.client_gstin,
+        vendor_gstin=req.vendor_gstin,
+        company_state_code=req.company_state_code,
+        items=items,
+        gst_rate_percent=req.gst_rate_percent,
+        place_of_supply_state_code=req.place_of_supply_state_code,
+        reverse_charge=req.reverse_charge,
+        linked_project=req.linked_project,
+        linked_milestone=req.linked_milestone,
+        linked_po=req.linked_po,
+        linked_change_order=req.linked_change_order,
+    )
+
+    # Generate PDF
+    pdf_path = f"/tmp/invoice_{req.invoice_number}.pdf"
+    generate_invoice_pdf(invoice, pdf_path)
+
+    # Store invoice
+    _invoices[req.invoice_number] = invoice
+
+    return InvoiceResponse(**invoice.to_dict())
+
+
+@app.get("/api/v1/invoices/{invoice_number}", response_model=InvoiceResponse)
+def get_invoice(invoice_number: str):
+    """Get an invoice by number."""
+    if invoice_number not in _invoices:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    return InvoiceResponse(**_invoices[invoice_number].to_dict())
+
+
+@app.get("/api/v1/invoices", response_model=List[InvoiceResponse])
+def list_invoices():
+    """List all invoices."""
+    return [InvoiceResponse(**inv.to_dict()) for inv in _invoices.values()]
+
+
+@app.get("/api/v1/invoices/{invoice_number}/pdf")
+def download_invoice_pdf(invoice_number: str):
+    """Download the GST-compliant invoice PDF."""
+    if invoice_number not in _invoices:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+
+    from fastapi.responses import FileResponse
+
+    pdf_path = f"/tmp/invoice_{invoice_number}.pdf"
+    if not os.path.exists(pdf_path):
+        # Regenerate if missing
+        generate_invoice_pdf(_invoices[invoice_number], pdf_path)
+
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        filename=f"invoice_{invoice_number}.pdf",
+    )
+
+
+@app.get("/api/v1/gst/suggest-rate/{contract_type}")
+def suggest_gst_rate_endpoint(contract_type: str):
+    """Get suggested GST rate for a contract type."""
+    rate = suggest_gst_rate(contract_type)
+    return {"contract_type": contract_type, "gst_rate_percent": rate}
 
 
 if __name__ == "__main__":

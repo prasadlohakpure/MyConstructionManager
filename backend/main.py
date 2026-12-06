@@ -76,12 +76,7 @@ def health():
     }
 
 
-@app.get("/")
-def root():
-    return {"message": "MyConstructionManager API", "docs": "/docs"}
-
-
-@app.post("/api/v1/gstin/validate", response_model=GSTINValidateResponse)
+@app.get("/api/v1/gstin/validate", response_model=GSTINValidateResponse)
 def validate_gstin_endpoint(req: GSTINValidateRequest):
     """Validate a GSTIN and return state code for CGST/SGST vs IGST
     determination.

@@ -34,7 +34,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8000 \
     ENVIRONMENT=production \
-    PYTHONPATH=/app/backend/deps
+    PYTHONPATH=/app/backend/deps \
+    PLUGIN_DIR=/app/plugins
 
 # Install runtime deps + curl for healthchecks
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
@@ -42,6 +43,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 COPY --from=backend-builder /app/backend/deps ./backend/deps
 COPY --from=backend-builder /app/backend ./backend
 COPY --from=frontend-builder /app/frontend/dist ./backend/static
+COPY --from=frontend-builder /app/frontend/plugins ./plugins
 RUN useradd -m -s /bin/bash appuser && chown -R appuser:appuser /app
 USER appuser
 

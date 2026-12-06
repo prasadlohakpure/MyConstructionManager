@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from typing import List, Optional
 
-from datetime import date
+from datetime import date, datetime
 
 from gstin import validate_gstin, state_code_from_gstin
 from invoices import (
@@ -27,6 +27,17 @@ from sdr import (
     list_pending_sync_sdrs,
     list_failed_sync_sdrs,
     get_sync_status_summary,
+)
+from plugins import register_plugins
+from attendance import (
+    create_labor,
+    get_labor,
+    list_labors,
+    check_in,
+    check_out,
+    attest_attendance,
+    get_attendance,
+    list_attendances,
 )
 
 app = FastAPI(title="MyConstructionManager", version="0.1.0")
@@ -463,6 +474,193 @@ def list_failed_sync_sdrs_endpoint():
 def get_sync_status_summary_endpoint():
     """Get sync status summary for dashboard."""
     return get_sync_status_summary()
+
+
+# Register plugins (downstream premium features)
+register_plugins(app)
+
+
+# ============================================================
+# Labor Attendance (Shared-Phone Model) — US-3.1 & US-3.2 (GA, Must)
+# ============================================================
+
+class LaborCreateRequest(BaseModel):
+    name: str
+    role: str
+    subcontractor: Optional[str] = None
+    phone: Optional[str] = None
+    aadhaar: Optional[str] = None
+    epf_number: Optional[str] = None
+    esi_number: Optional[str] = None
+    labor_id: Optional[str] = None
+
+
+class LaborResponse(BaseModel):
+    labor_id: str
+    name: str
+    role: str
+    subcontractor: Optional[str]
+    phone: Optional[str]
+    aadhaar: Optional[str]
+    epf_number: Optional[str]
+    esi_number: Optional[str]
+    created_at: str
+
+
+class CheckInRequest(BaseModel):
+    labor_id: str
+    project_id: str
+    check_in_time: Optional[str] = None  # ISO datetime
+
+
+class CheckOutRequest(BaseModel):
+    labor_id: str
+    check_out_time: Optional[str] = None  # ISO datetime
+
+
+class AttendanceResponse(BaseModel):
+    attendance_id: str
+    labor_id: str
+    labor_name: str
+    role: str
+    project_id: str
+    check_in_time: Optional[str]
+    check_out_time: Optional[str]
+    attendance_date: str
+    total_hours: Optional[float]
+    attestation_status: str
+    attested_by: Optional[str]
+    attested_at: Optional[str]
+    otp_pin: Optional[str]
+    created_at: str
+
+
+class AttestRequest(BaseModel):
+    attested_by: str
+    otp_pin: str
+    approve: bool = True
+
+
+@app.post("/api/v1/labor", response_model=LaborResponse, status_code=201)
+def create_labor_endpoint(req: LaborCreateRequest):
+    """Create a labor record for shared-phone crew attendance."""
+    labor = create_labor(
+        name=req.name,
+        role=req.role,
+        subcontractor=req.subcontractor,
+        phone=req.phone,
+        aadhaar=req.aadhaar,
+        epf_number=req.epf_number,
+        esi_number=req.esi_number,
+        labor_id=req.labor_id,
+    )
+    return LaborResponse(**labor.to_dict())
+
+
+@app.get("/api/v1/labor/{labor_id}", response_model=LaborResponse)
+def get_labor_endpoint(labor_id: str):
+    """Get a labor record by ID."""
+    labor = get_labor(labor_id)
+    if not labor:
+        raise HTTPException(status_code=404, detail="Labor not found")
+    return LaborResponse(**labor.to_dict())
+
+
+@app.get("/api/v1/labor", response_model=List[LaborResponse])
+def list_labors_endpoint(
+    project_id: Optional[str] = None,
+    role: Optional[str] = None,
+    subcontractor: Optional[str] = None,
+):
+    """List labor records with optional filtering."""
+    labors = list_labors(
+        project_id=project_id,
+        role=role,
+        subcontractor=subcontractor,
+    )
+    return [LaborResponse(**labor.to_dict()) for labor in labors]
+
+
+@app.post("/api/v1/attendance/check-in", response_model=AttendanceResponse)
+def check_in_endpoint(req: CheckInRequest):
+    """Check in a laborer for the day (shared-phone model)."""
+    try:
+        check_in_time = (
+            datetime.fromisoformat(req.check_in_time)
+            if req.check_in_time
+            else None
+        )
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid check_in_time format (use ISO format)",
+        )
+    record = check_in(
+        labor_id=req.labor_id,
+        project_id=req.project_id,
+        check_in_time=check_in_time,
+    )
+    return AttendanceResponse(**record.to_dict())
+
+
+@app.post("/api/v1/attendance/check-out", response_model=AttendanceResponse)
+def check_out_endpoint(req: CheckOutRequest):
+    """Check out a laborer for the day."""
+    try:
+        check_out_time = (
+            datetime.fromisoformat(req.check_out_time)
+            if req.check_out_time
+            else None
+        )
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid check_out_time format (use ISO format)",
+        )
+    record = check_out(
+        labor_id=req.labor_id,
+        check_out_time=check_out_time,
+    )
+    return AttendanceResponse(**record.to_dict())
+
+
+@app.post("/api/v1/attendance/{attendance_id}/attest", response_model=AttendanceResponse)
+def attest_attendance_endpoint(attendance_id: str, req: AttestRequest):
+    """Attest (approve/reject) attendance with supervisor OTP/PIN."""
+    record = attest_attendance(
+        attendance_id=attendance_id,
+        attested_by=req.attested_by,
+        otp_pin=req.otp_pin,
+        approve=req.approve,
+    )
+    return AttendanceResponse(**record.to_dict())
+
+
+@app.get("/api/v1/attendance/{attendance_id}", response_model=AttendanceResponse)
+def get_attendance_endpoint(attendance_id: str):
+    """Get an attendance record by ID."""
+    record = get_attendance(attendance_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Attendance not found")
+    return AttendanceResponse(**record.to_dict())
+
+
+@app.get("/api/v1/attendance", response_model=List[AttendanceResponse])
+def list_attendances_endpoint(
+    project_id: Optional[str] = None,
+    attendance_date: Optional[str] = None,
+    labor_id: Optional[str] = None,
+    status: Optional[str] = None,
+):
+    """List attendance records with optional filtering."""
+    f_date = date.fromisoformat(attendance_date) if attendance_date else None
+    records = list_attendances(
+        project_id=project_id,
+        attendance_date=f_date,
+        labor_id=labor_id,
+        status=status,
+    )
+    return [AttendanceResponse(**r.to_dict()) for r in records]
 
 
 if __name__ == "__main__":

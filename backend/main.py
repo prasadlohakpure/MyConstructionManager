@@ -624,9 +624,9 @@ def check_out_endpoint(req: CheckOutRequest):
         labor_id=req.labor_id,
         check_out_time=check_out_time,
     )
-    return AttendanceResponse(**record.to_dict())
-
-
+    app.mount(
+        "/", StaticFiles(directory=str(frontend_dir), html=True), name="static"
+    )
 @app.post(
     "/api/v1/attendance/{attendance_id}/attest",
     response_model=AttendanceResponse,

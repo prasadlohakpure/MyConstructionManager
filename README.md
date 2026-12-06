@@ -21,7 +21,7 @@ Application code repository for the construction management dashboard SaaS (Indi
 
 ## Docker Hub
 
-Images are published to: `docker.io/prasoldo-hakpure/myconstructionmanager`
+Images are published to: `docker.io/prasoldo-hakpure/myconstructionmanager_oss`
 
 Tags:
 - `latest` — default branch (master)

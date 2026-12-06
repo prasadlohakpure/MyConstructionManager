@@ -620,13 +620,13 @@ def check_out_endpoint(req: CheckOutRequest):
             status_code=400,
             detail="Invalid check_out_time format (use ISO format)",
         )
-    record = check_out(
+    check_out(
         labor_id=req.labor_id,
         check_out_time=check_out_time,
     )
-    app.mount(
-        "/", StaticFiles(directory=str(frontend_dir), html=True), name="static"
-    )
+    return AttendanceResponse(**record.to_dict())
+
+
 @app.post(
     "/api/v1/attendance/{attendance_id}/attest",
     response_model=AttendanceResponse,
@@ -675,7 +675,9 @@ def list_attendances_endpoint(
 # Mount frontend static files
 frontend_dir = Path(__file__).parent.parent / 'frontend' / 'dist'
 if frontend_dir.exists():
-    app.mount('/', StaticFiles(directory=str(frontend_dir), html=True), name='static')
+    app.mount(
+        "/", StaticFiles(directory=str(frontend_dir), html=True), name="static"
+    )
 
     @app.get('/')
     async def serve_index():

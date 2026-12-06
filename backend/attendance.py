@@ -1,8 +1,7 @@
-"""Labor Attendance (Shared-Phone Model) — US-3.1 & US-3.2 (GA, Must).
+"""Attendance Management Module (US-3.1, US-3.2, US-3.3 - GA, Must)
 
-Supports shared-phone crew check-in/check-out with supervisor OTP/PIN
-attestation for Indian construction sites where laborers don't have
-individual smartphones.
+Handles shared-phone crew check-in/check-out with supervisor OTP/PIN attestation
+for Indian construction sites where laborers don't have individual smartphones.
 """
 
 import uuid
@@ -37,9 +36,9 @@ class Labor:
         aadhaar: Optional[str] = None,
         epf_number: Optional[str] = None,
         esi_number: Optional[str] = None,
-        user_id: Optional[str] = None,
+        labor_id: Optional[str] = None,
     ):
-        self.labor_id = user_id or f"LAB-{uuid.uuid4().hex[:8].upper()}"
+        self.labor_id = labor_id or f"LAB-{uuid.uuid4().hex[:8].upper()}"
         self.name = name
         self.role = role
         self.subcontractor = subcontractor
@@ -79,9 +78,7 @@ class AttendanceRecord:
         otp_pin: Optional[str] = None,
         attendance_id: Optional[str] = None,
     ):
-        self.attendance_id = (
-            attendance_id or f"ATT-{uuid.uuid4().hex[:8].upper()}"
-        )
+        self.attendance_id = attendance_id or f"ATT-{uuid.uuid4().hex[:8].upper()}"
         self.labor_id = labor_id
         self.labor_name = labor_name
         self.role = role
@@ -109,19 +106,13 @@ class AttendanceRecord:
             "labor_name": self.labor_name,
             "role": self.role,
             "project_id": self.project_id,
-            "check_in_time": self.check_in_time.isoformat()
-            if self.check_in_time
-            else None,
-            "check_out_time": self.check_out_time.isoformat()
-            if self.check_out_time
-            else None,
+            "check_in_time": self.check_in_time.isoformat() if self.check_in_time else None,
+            "check_out_time": self.check_out_time.isoformat() if self.check_out_time else None,
             "attendance_date": self.attendance_date.isoformat(),
             "total_hours": self.total_hours,
             "attestation_status": self.attestation_status,
             "attested_by": self.attested_by,
-            "attested_at": self.attested_at.isoformat()
-            if self.attested_at
-            else None,
+            "attested_at": self.attested_at.isoformat() if self.attested_at else None,
             "otp_pin": self.otp_pin,
             "created_at": self.created_at.isoformat(),
         }
@@ -170,7 +161,7 @@ def list_labors(
     """List labor records with optional filtering."""
     results = list(_labors.values())
     if role:
-        results = [s for s in results if s.role == role]
+        results = [l for s in results if s.role == role]
     if subcontractor:
         results = [s for s in results if s.subcontractor == subcontractor]
     return results
@@ -215,9 +206,7 @@ def check_out(
     today = date.today()
     record = _find_attendance(labor_id, today)
     if not record:
-        raise ValueError(
-            f"No active check-in found for labor {labor_id} today"
-        )
+        raise ValueError(f"No active check-in found for labor {labor_id} today")
     if not record.check_in_time:
         raise ValueError(f"Labor {labor_id} has not checked in today")
     if record.check_out_time:
@@ -275,15 +264,10 @@ def list_attendances(
     return results
 
 
-def _find_attendance(
-    labor_id: str, attendance_date: date
-) -> Optional[AttendanceRecord]:
+def _find_attendance(labor_id: str, attendance_date: date) -> Optional[AttendanceRecord]:
     """Find today's attendance record for a laborer."""
     for record in _attendances.values():
-        if (
-            record.labor_id == labor_id
-            and record.attendance_date == attendance_date
-        ):
+        if record.labor_id == labor_id and record.attendance_date == attendance_date:
             return record
     return None
 

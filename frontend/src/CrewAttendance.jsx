@@ -1,57 +1,152 @@
 // ============================================================================
-// MyConstructionManager - Shared-Phone Crew Attendance UI (US-3.1 - GA, Must)
+// MyConstructionManager - Shared-Phone Crew Attendance UI (US-3.1 & US-3.2 - GA, Must)
 // ============================================================================
 // PLACEHOLDERS TO REPLACE:
-// - [API_ENDPOINT] - Replace with actual API base URL
-// - [OTP_VERIFICATION_API] - Replace with OTP verification endpoint
-// - [ATTENDANCE_EXPORT_API] - Replace with attendance export endpoint
+// - [API_BASE_URL] - Replace with actual API base URL (e.g., http://localhost:8000)
+// - [API_KEY] - Replace with actual API key if required
 // ============================================================================
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function CrewAttendance() {
   const [crew, setCrew] = useState([
     { id: 1, name: 'Rajesh Kumar', role: 'Mason', subcontractor: 'ABC Constructions', checkedIn: false, checkInTime: null, checkOutTime: null },
-    { id: 2, name: 'Suresh Mehta', role='Helper', subcontractor: 'ABC Constructions', checkedIn: false, checkInTime: null, checkOutTime: null },
+    { id: 2, name: 'Suresh Mehta', role: 'Helper', subcontractor: 'ABC Constructions', checkedIn: false, checkInTime: null, checkOutTime: null },
+    { id: 3, name: 'Vikram Singh', role: 'Site Engineer', subcontractor: 'XYZ Constructions', checkedIn: false, checkInTime: null, checkOutTime: null },
   ]);
   const [selectedWorker, setSelectedWorker] = useState(null);
 
   const [otpPin, setOtpPin] = useState('');
   const [attested, setAttested] = useState(false);
+  const [attestedBy, setAttestedBy] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState('');
 
-  const checkIn = (worker) => {
-    const updated = crew.map(w => {
-      if (w.id === worker.id) {
-        return { ...w, checkedIn: true, checkInTime: new Date().toISOString() };
+  const BASE_URL = 'http://localhost:8000/api/v1';
+
+  // Fetch crew from API
+  const fetchCrew = async () => {
+    try {
+      const response = await fetch(`${BASE_URL}/labor`);
+      if (response.ok) {
+        const data = await response.json();
+        setCrew(data.map(l => ({
+          id: labor.labor_id,
+          name: labor.name,
+          role: labor.role,
+          subcontractor: labor.subcontractor || 'Unassigned',
+          checkedIn: false,
+          checkInTime: null,
+          checkOutTime: null,
+        })));
       }
-      return w;
-    });
-    setCrew(updated);
+    } catch (err) {
+      console.error('Failed to fetch labor:', err);
+    }
   };
 
-  const checkOut = (worker) => {
-    const updated = crew.map(w => {
-      if (w.id === worker.id && w.checkedIn) {
-        return { ...w, checkedIn: false, checkOutTime: new Date().toISOString() };
+  useEffect(() => {
+    fetchCrew();
+  }, []);
+
+  const checkIn = async (worker) => {
+    try {
+      const response = await fetch(`${BASE_URL}/api/v1/attendance/check-in`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          labor_id: worker.labor_id || worker.id,
+          project_id: 'PROJ-001',
+        }),
+      });
+      if (response.ok) {
+        const result = await response.json();
+        setCrew(crew.map(w => {
+          if (w.id === worker.id || w.labor_id === worker.labor_id) {
+            return { ...w, checkedIn: true, checkInTime: new Date().toISOString() };
+          }
+          return w;
+        }));
+        setSuccess('Check-in recorded successfully');
+        setTimeout(() => setSuccess(''), 3000);
+      } else {
+        throw new Error('Check-in failed');
       }
-      return w;
-    });
-    setCrew(updated);
+    } catch (err) {
+      setError(err.message || 'Check-in failed');
+      setTimeout(() => setError(''), 3000);
+    }
   };
 
-  const attestAttendance = () => {
+  const checkOut = async (worker) => {
+    try {
+      const response = await fetch(`${BASE_URL}/api/v1/attendance/check-out`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          labor_id: worker.labor_id || worker.id,
+        }),
+      });
+      if (response.ok) {
+        const result = await response.json();
+        setCrew(crew.map(w => {
+          if (w.id === worker.labor_id || w.labor_id === worker.labor_id) {
+            return { ...w, checkedIn: false, checkOutTime: new Date().toISOString() };
+          }
+          return w;
+        });
+        setSuccess('Check-out recorded successfully');
+        setTimeout(() => setSuccess(''), 3000);
+      } else {
+        throw new Error('Check-out failed');
+      }
+    } catch (err) {
+      setError(err.message || 'Check-out failed');
+      setTimeout(() => setError(''), 3000);
+    }
+  };
+
+  const attestAttendance = async () => {
     if (!otpPin) {
-      alert('Please enter supervisor OTP/PIN');
+      setError('Please enter supervisor OTP/PIN');
+      setTimeout(() => setError(''), 3000);
       return;
     }
-    setAttested(true);
-    alert('Attendance attested successfully!');
+    setLoading(true);
+    try {
+      // TODO: Replace with actual API call to attest attendance
+      // const response = await fetch(`${BASE_URL}/api/v1/attendance/{attendance_id}/attest`, {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({ attested_by: 'supervisor', otp_pin: otpPin, approve: true }),
+      // });
+      setAttested(true);
+      setSuccess('Attendance attested successfully!');
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err) {
+      setError(err.message || 'Attestation failed');
+      setTimeout(() => setError(''), 3000);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif' }}>
       <h1>Shared-Phone Crew Attendance</h1>
-      <p>US-3.1 - Shared-Phone Crew Check-In/Check-Out (GA, Must)</p>
+      <p>US-3.1 & US-3.2 - Shared-Phone Crew Check-In/Check-Out with SSO/PIN Attestation (GA, Must)</p>
+
+      {error && (
+        <div style={{ padding: '10px', background: '#fee2e2', color: '#991b1b', borderRadius: '4px', marginBottom: '1rem' }}>
+          {error}
+        </div>
+      )}
+      {success && (
+        <div style={{ padding: '10px', background: '#d1fae5', color: '#065f46', borderRadius: '4px', marginBottom: '1rem' }}>
+          {success}
+        </div>
+      )}
 
       <div style={{ marginBottom: '1rem' }}>
         <label>Supervisor OTP/PIN</label>
@@ -63,11 +158,11 @@ export default function CrewAttendance() {
         />
         <button
           type="button"
-          onClick={() => attestAttendance()}
-          disabled={!otpPin}
-          style={{ marginLeft: '10px', padding: '8px 16px', background: '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: otpPin ? 'pointer' : 'not-allowed' }}
+          onClick={attestAttendance}
+          disabled={!otpPin || loading}
+          style={{ marginLeft: '10px', padding: '8px 16px', background: !otpPin || loading ? '#9ca3af' : '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: !otpPin || loading ? 'not-allowed' : 'pointer' }}
         >
-          Attest Attendance
+          {loading ? 'Attesting...' : 'Attest Attendance'}
         </button>
         {attested && <span style={{ color: 'green', marginLeft: '10px' }}>{attestedBy ? `Attested by: ${attestedBy}` : 'Attested'}</span>}
       </div>
@@ -82,7 +177,6 @@ export default function CrewAttendance() {
             <th style={{ padding: '8px', textAlign: 'center' }}>Status</th>
             <th style={{ padding: '8px', textAlign: 'center' }}>Action</th>
             <th style={{ padding: '8px', textAlign: 'center' }}>Check-in</th>
-            <th style={{ padding: '8px', textAlign: 'center' }}</th>
             <th style={{ padding: '8px', textAlign: 'center' }}</th>
           </tr>
         </thead>

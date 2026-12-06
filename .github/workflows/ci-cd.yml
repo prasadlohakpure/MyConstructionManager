@@ -9,8 +9,7 @@ on:
 
 env:
   REGISTRY: docker.io
-  REGISTRY_USER: ${{ secrets.DOCKERHUB_USERNAME }}
-  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/myconstructionmanager
+  IMAGE_NAME: prasoldo-hakpure/myconstructionmanager
 
 jobs:
   lint-and-test:
@@ -31,10 +30,10 @@ jobs:
           pip install pytest flake8
 
       - name: Run flake8 lint
-        run: cd backend && flake8 . || true
+        run: cd backend && flake8 .
 
       - name: Run tests
-        run: cd backend && pytest || true
+        run: cd backend && pytest
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -45,11 +44,12 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npm run build || true
+          npm run build
 
   docker-build-and-push:
     needs: lint-and-test
     runs-on: ubuntu-latest
+    if: github.event_name == 'push'
     permissions:
       contents: read
       packages: write
@@ -93,4 +93,4 @@ jobs:
           cache-to: type=registry,ref=${{ env.IMAGE_NAME }}:cache,mode=max
 
       - name: Print image digest
-        run: echo "Image: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}"
+        run: echo "Image: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tags }}"

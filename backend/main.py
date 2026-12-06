@@ -16,6 +16,12 @@ from invoices import (
     generate_invoice_pdf,
     suggest_gst_rate,
 )
+from sdr import (
+    create_sdr,
+    get_sdr,
+    list_sdrs,
+    save_sdr_photo,
+)
 
 app = FastAPI(title="MyConstructionManager", version="0.1.0")
 
@@ -256,6 +262,135 @@ def suggest_gst_rate_endpoint(contract_type: str):
     """Get suggested GST rate for a contract type."""
     rate = suggest_gst_rate(contract_type)
     return {"contract_type": contract_type, "gst_rate_percent": rate}
+
+
+# ============================================================
+# Daily Site Report (SDR) — US-2.1 Mobile SDR Form (GA, Must)
+# ============================================================
+
+class SDRCreateRequest(BaseModel):
+    report_date: str  # ISO date string
+    project_id: str
+    project_name: str
+    weather: str
+    labor_count_own: int
+    labor_count_subcontractor: int
+    work_completed: str
+    work_planned: str
+    material_consumed: str
+    delays_issues: str
+    language: str = "en"
+    photos: Optional[List[dict]] = None
+    reported_by: Optional[str] = None
+    reported_by_name: Optional[str] = None
+
+
+class SDRResponse(BaseModel):
+    sdr_id: str
+    report_date: str
+    project_id: str
+    project_name: str
+    weather: str
+    labor_count_own: int
+    labor_count_subcontractor: int
+    total_labor: int
+    work_completed: str
+    work_planned: str
+    material_consumed: str
+    delays_issues: str
+    language: str
+    photos: List[dict]
+    reported_by: Optional[str]
+    reported_by_name: Optional[str]
+    status: str
+    created_at: str
+    submitted_at: Optional[str]
+    synced_at: Optional[str]
+
+
+@app.post("/api/v1/sdr", response_model=SDRResponse, status_code=201)
+def create_sdr_endpoint(req: SDRCreateRequest):
+    """Create a Daily Site Report (SDR).
+
+    Implements US-2.1 Mobile SDR Form (GA, Must):
+      - Mobile SDR form in English/Hindi
+      - Labor count (own + subcontractor), work completed vs plan
+      - Material consumed, delays/issues, photos
+      - Synced to dashboard; visible to owner/PM
+    """
+    try:
+        report_date = date.fromisoformat(req.report_date)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid report_date format (use YYYY-MM-DD)",
+        )
+
+    sdr = create_sdr(
+        report_date=report_date,
+        project_id=req.project_id,
+        project_name=req.project_name,
+        weather=req.weather,
+        labor_count_own=req.labor_count_own,
+        labor_count_subcontractor=req.labor_count_subcontractor,
+        work_completed=req.work_completed,
+        work_planned=req.work_planned,
+        material_consumed=req.material_consumed,
+        delays_issues=req.delays_issues,
+        language=req.language,
+        photos=req.photos,
+        reported_by=req.reported_by,
+        reported_by_name=req.reported_by_name,
+    )
+    sdr.submit()
+    return SDRResponse(**sdr.to_dict())
+
+
+@app.get("/api/v1/sdr/{sdr_id}", response_model=SDRResponse)
+def get_sdr_endpoint(sdr_id: str):
+    """Get an SDR by ID."""
+    sdr = get_sdr(sdr_id)
+    if not sdr:
+        raise HTTPException(status_code=404, detail="SDR not found")
+    return SDRResponse(**sdr.to_dict())
+
+
+@app.get("/api/v1/sdr", response_model=List[SDRResponse])
+def list_sdrs_endpoint(
+    project_id: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    language: Optional[str] = None,
+):
+    """List SDRs with optional project/date/language filtering."""
+    f_date = date.fromisoformat(from_date) if from_date else None
+    t_date = date.fromisoformat(to_date) if to_date else None
+    sdrs = list_sdrs(
+        project_id=project_id,
+        from_date=f_date,
+        to_date=t_date,
+        language=language,
+    )
+    return [SDRResponse(**s.to_dict()) for s in sdrs]
+
+
+@app.post("/api/v1/sdr/{sdr_id}/photos")
+def upload_sdr_photo(
+    sdr_id: str, filename: str, caption: Optional[str] = None
+):
+    """Upload a photo attachment to an SDR."""
+    sdr = get_sdr(sdr_id)
+    if not sdr:
+        raise HTTPException(status_code=404, detail="SDR not found")
+
+    # Photo data would come from multipart upload; here we accept a placeholder
+    photo_record = save_sdr_photo(
+        sdr_id=sdr_id,
+        photo_filename=filename,
+        photo_data=b"",
+        caption=caption,
+    )
+    return photo_record
 
 
 if __name__ == "__main__":

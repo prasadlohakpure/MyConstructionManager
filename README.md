@@ -16,7 +16,7 @@ Application code repository for the construction management dashboard SaaS (Indi
 - `Dockerfile` — multi-stage build (frontend builder, backend builder, runtime)
 - `.dockerignore` — excludes node_modules, caches, secrets
 - `docker-compose.yml` — local development
-- `.env.example` — env vars + premium feature flags
+- `.env.example` — env vars (GA only; no premium flags)
 - `.github/workflows/ci-cd.yml` — CI/CD: lint/test → build/push Docker image → GitHub release on tags
 
 ## Docker Hub
@@ -27,19 +27,13 @@ Tags:
 - `latest` — default branch (master)
 - `<semver>` — version releases from git tags (`v*`)
 
-## Premium features (feature flags)
+## Downstream consumer (premium features)
 
-Premium features are gated behind flags in `.env` and enabled downstream for premium customers by:
+Premium features are NOT built in this repo. They are built downstream by:
 
 https://github.com/0NEX/0NEX-ProjectManager
 
-This downstream consumer builds on the Docker image released from this repo and toggles premium features via `FEATURE_FLAGS`:
-
-- `FEATURE_FLAG_MULTI_PROJECT_PORTFOLIO`
-- `FEATURE_FLAG_E_INVOICING_IRN`
-- `FEATURE_FLAG_SSO_AUDIT_LOGS`
-- `FEATURE_FLAG_API_ACCESS`
-- `FEATURE_FLAG_DOCUMENT_APPROVAL_WORKFLOWS`
+That consumer builds on the Docker image released from this repo and adds premium capabilities on top.
 
 ## Versioning
 

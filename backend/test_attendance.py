@@ -1,13 +1,11 @@
-"""Tests for attendance module (US-3.1 & US-3.2 — GA, Must)."""
+"""Tests for attendance module (US-3.1 & US-3.2 - GA, Must)."""
 
 from datetime import date, datetime
 
 from attendance import (
     AttendanceStatus,
     create_labor,
-    get_attendance,
     get_labor,
-    list_attendances,
     list_labors,
     check_in,
     check_out,
@@ -96,7 +94,7 @@ def test_check_in():
         phone="+91-9876543210",
     )
     check_in_time = datetime(2026, 1, 15, 9, 0, 0)
-    record = check_in(
+    check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=check_in_time,
@@ -119,7 +117,7 @@ def test_check_out():
     )
     check_in_time = datetime(2026, 1, 15, 9, 0, 0)
     check_out_time = datetime(2026, 1, 15, 17, 0, 0)
-    record = check_in(
+    check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=check_in_time,
@@ -179,7 +177,7 @@ def test_attest_attendance():
         subcontractor="ABC Constructions",
         phone="+91-9876543210",
     )
-    record = check_in(
+    check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 15, 9, 0, 0),
@@ -198,6 +196,14 @@ def test_attest_attendance():
     assert attested.attested_by == "supervisor_1"
     assert attested.otp_pin == "1234"
     assert attested.attested_at is not None
+        attested_by="supervisor_1",
+        otp_pin="1234",
+        approve=True,
+    )
+    assert attested.attestation_status == AttendanceStatus.APPROVED
+    assert attested.attested_by == "supervisor_1"
+    assert attested.otp_pin == "1234"
+    assert attested.attested_at is not None
 
 
 def test_attest_attendance_reject():
@@ -208,7 +214,7 @@ def test_attest_attendance_reject():
         subcontractor="ABC Constructions",
         phone="+91-9876543210",
     )
-    record = check_in(
+    check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 15, 9, 0, 0),
@@ -219,6 +225,14 @@ def test_attest_attendance_reject():
     )
     attested = attest_attendance(
         attendance_id=record.attendance_id,
+        attested_by="supervisor_1",
+        otp_pin="1234",
+        approve=True,
+    )
+    assert attested.attestation_status == AttendanceStatus.APPROVED
+    assert attested.attested_by == "supervisor_1"
+    assert attested.otp_pin == "1234"
+    assert attested.attested_at is not None
         attested_by="supervisor_1",
         otp_pin="1234",
         approve=False,
@@ -254,12 +268,12 @@ def test_attendance_date_filter():
         subcontractor="XYZ Constructions",
         phone="+91-9876543211",
     )
-    r1 = check_in(
+    check_in(
         labor_id=labor1.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 10, 9, 0, 0),
     )
-    r2 = check_in(
+    check_in(
         labor_id=labor2.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 20, 9, 0, 0),

@@ -41,7 +41,6 @@ from attendance import (
     attest_attendance,
     get_attendance,
     list_attendances,
-    clear_attendances,
 )
 
 app = FastAPI(title="MyConstructionManager", version="0.1.0")
@@ -76,9 +75,14 @@ def health():
     }
 
 
-@app.get("/api/v1/gstin/validate", response_model=GSTINValidateResponse)
+@app.get("/")
+def root():
+    return {"message": "MyConstructionManager API", "docs": "/docs"}
+
+
+@app.post("/api/v1/gstin/validate", response_model=GSTINValidateResponse)
 def validate_gstin_endpoint(req: GSTINValidateRequest):
-    """Validate a GSTIN and return state code for CGST/SGST vs IGST
+    """Validate a GSTIN and return state code for CGST/SGST
     determination.
 
     Implements US-1.2 GSTIN Validation (GA, Must):
@@ -103,11 +107,6 @@ def gstin_state_code(gstin: str):
     return {"gstin": gstin.upper(), "state_code": state_code}
 
 
-# ============================================================
-# Invoice Management (US-1.1 — GA, Must)
-# ============================================================
-
-
 class InvoiceLineItem(BaseModel):
     description: str
     hsn_sac: str
@@ -118,7 +117,7 @@ class InvoiceLineItem(BaseModel):
 
 class InvoiceCreateRequest(BaseModel):
     invoice_number: str
-    invoice_date: str  # ISO date string
+    invoice_date: str
     client_gstin: str
     vendor_gstin: str
     company_state_code: str
@@ -156,7 +155,6 @@ class InvoiceResponse(BaseModel):
     created_at: str
 
 
-# In-memory invoice store (replace with database in production)
 _invoices: dict[str, Invoice] = {}
 
 
@@ -171,28 +169,21 @@ def create_invoice(req: InvoiceCreateRequest):
       - Duplicate invoice number prevention within financial year
       - GSTIN validation before invoice creation
     """
-    # Validate client GSTIN
     valid, _, error = validate_gstin(req.client_gstin)
     if not valid:
         raise HTTPException(
             status_code=400, detail=f"Invalid client GSTIN: {error}"
         )
-
-    # Validate vendor GSTIN
     valid, _, error = validate_gstin(req.vendor_gstin)
     if not valid:
         raise HTTPException(
             status_code=400, detail=f"Invalid vendor GSTIN: {error}"
         )
-
-    # Prevent duplicate invoice numbers
     if req.invoice_number in _invoices:
         raise HTTPException(
             status_code=409,
             detail=f"Invoice number '{req.invoice_number}' already exists",
         )
-
-    # Parse invoice date
     try:
         invoice_date = date.fromisoformat(req.invoice_date)
     except ValueError:
@@ -200,8 +191,6 @@ def create_invoice(req: InvoiceCreateRequest):
             status_code=400,
             detail="Invalid invoice date format (use YYYY-MM-DD)",
         )
-
-    # Build line items
     items = [
         LineItem(
             description=item.description,
@@ -212,8 +201,6 @@ def create_invoice(req: InvoiceCreateRequest):
         )
         for item in req.items
     ]
-
-    # Create invoice (calculates GST automatically)
     invoice = Invoice(
         invoice_number=req.invoice_number,
         invoice_date=invoice_date,
@@ -229,14 +216,9 @@ def create_invoice(req: InvoiceCreateRequest):
         linked_po=req.linked_po,
         linked_change_order=req.linked_change_order,
     )
-
-    # Generate PDF
     pdf_path = f"/tmp/invoice_{req.invoice_number}.pdf"
     generate_invoice_pdf(invoice, pdf_path)
-
-    # Store invoice
     _invoices[req.invoice_number] = invoice
-
     return InvoiceResponse(**invoice.to_dict())
 
 
@@ -262,7 +244,6 @@ def download_invoice_pdf(invoice_number: str):
 
     pdf_path = f"/tmp/invoice_{invoice_number}.pdf"
     if not os.path.exists(pdf_path):
-        # Regenerate if missing
         generate_invoice_pdf(_invoices[invoice_number], pdf_path)
 
     return FileResponse(
@@ -279,13 +260,8 @@ def suggest_gst_rate_endpoint(contract_type: str):
     return {"contract_type": contract_type, "gst_rate_percent": rate}
 
 
-# ============================================================
-# Daily Site Report (SDR) — US-2.1 Mobile SDR Form (GA, Must)
-# ============================================================
-
-
 class SDRCreateRequest(BaseModel):
-    report_date: str  # ISO date string
+    report_date: str
     project_id: str
     project_name: str
     weather: str
@@ -391,15 +367,11 @@ def list_sdrs_endpoint(
 
 
 @app.post("/api/v1/sdr/{sdr_id}/photos")
-def upload_sdr_photo(
-    sdr_id: str, filename: str, caption: Optional[str] = None
-):
+def upload_sdr_photo(sdr_id: str, filename: str, caption: Optional[str] = None):
     """Upload a photo attachment to an SDR."""
     sdr = get_sdr(sdr_id)
     if not sdr:
         raise HTTPException(status_code=404, detail="SDR not found")
-
-    # Photo data would come from multipart upload; here we accept a placeholder
     photo_record = save_sdr_photo(
         sdr_id=sdr_id,
         photo_filename=filename,
@@ -475,13 +447,7 @@ def get_sync_status_summary_endpoint():
     return get_sync_status_summary()
 
 
-# Register plugins (downstream premium features)
 register_plugins(app)
-
-
-# ============================================================
-# Labor Attendance (Shared-Phone Model) — US-3.1 & US-3.2 (GA, Must)
-# ============================================================
 
 
 class LaborCreateRequest(BaseModel):
@@ -510,12 +476,12 @@ class LaborResponse(BaseModel):
 class CheckInRequest(BaseModel):
     labor_id: str
     project_id: str
-    check_in_time: Optional[str] = None  # ISO datetime
+    check_in_time: Optional[str] = None
 
 
 class CheckOutRequest(BaseModel):
     labor_id: str
-    check_out_time: Optional[str] = None  # ISO datetime
+    check_out_time: Optional[str] = None
 
 
 class AttendanceResponse(BaseModel):
@@ -573,11 +539,7 @@ def list_labors_endpoint(
     subcontractor: Optional[str] = None,
 ):
     """List labor records with optional filtering."""
-    labors = list_labors(
-        project_id=project_id,
-        role=role,
-        subcontractor=subcontractor,
-    )
+    labors = list_labors(project_id=project_id, role=role, subcontractor=subcontractor)
     return [LaborResponse(**labor.to_dict()) for labor in labors]
 
 
@@ -595,12 +557,12 @@ def check_in_endpoint(req: CheckInRequest):
             status_code=400,
             detail="Invalid check_in_time format (use ISO format)",
         )
-    check_in_record = check_in(
+    record = check_in(
         labor_id=req.labor_id,
         project_id=req.project_id,
         check_in_time=check_in_time,
     )
-    return AttendanceResponse(**check_in_record.to_dict())
+    return AttendanceResponse(**record.to_dict())
 
 
 @app.post("/api/v1/attendance/check-out", response_model=AttendanceResponse)
@@ -669,7 +631,6 @@ def list_attendances_endpoint(
     return [AttendanceResponse(**r.to_dict()) for r in records]
 
 
-# Mount frontend static files
 frontend_dir = Path(__file__).parent.parent / "frontend" / "dist"
 if frontend_dir.exists():
     app.mount(
@@ -677,10 +638,6 @@ if frontend_dir.exists():
         StaticFiles(directory=str(frontend_dir), html=True),
         name="static",
     )
-
-    @app.get("/")
-    async def serve_index():
-        return FileResponse(str(frontend_dir / "index.html"))
 
 
 if __name__ == "__main__":

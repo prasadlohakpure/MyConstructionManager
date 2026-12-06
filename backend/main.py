@@ -48,7 +48,8 @@ def root():
 
 @app.post("/api/v1/gstin/validate", response_model=GSTINValidateResponse)
 def validate_gstin_endpoint(req: GSTINValidateRequest):
-    """Validate a GSTIN and return state code for CGST/SGST vs IGST determination.
+    """Validate a GSTIN and return state code for CGST/SGST vs IGST
+    determination.
 
     Implements US-1.2 GSTIN Validation (GA, Must):
       - Validates 15-char GSTIN format + checksum
@@ -56,7 +57,11 @@ def validate_gstin_endpoint(req: GSTINValidateRequest):
       - Invalid GSTIN returns error (blocks invoice submission downstream)
     """
     valid, state_code, error = validate_gstin(req.gstin)
-    return GSTINValidateResponse(valid=valid, state_code=state_code, error=error)
+    return GSTINValidateResponse(
+        valid=valid,
+        state_code=state_code,
+        error=error,
+    )
 
 
 @app.get("/api/v1/gstin/state/{gstin}")

@@ -1,7 +1,5 @@
 """Tests for GSTIN validation (US-1.2 — GA, Must)."""
 
-import pytest
-
 from gstin import validate_gstin, compute_checksum, state_code_from_gstin
 
 

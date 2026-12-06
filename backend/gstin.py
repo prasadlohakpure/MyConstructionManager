@@ -34,13 +34,15 @@ def _value_char(val: int) -> str:
 
 
 def compute_checksum(gstin_without_check: str) -> str:
-    """Compute the 15th (checksum) character for the first 14 chars of a GSTIN."""
+    """Compute the 15th (checksum) character for the first 14 chars of a
+    GSTIN."""
     total = 0
     for i, ch in enumerate(gstin_without_check):
         weight = 2 if i % 2 == 0 else 1
         product = _char_value(ch) * weight
         # Sum digits of product (e.g. 14 -> 1 + 4 = 5)
-        total += (product // 10) + (product % 10)
+        product_sum = (product // 10) + (product % 10)
+        total += product_sum
     # Next multiple of 10 minus total
     remainder = (10 - (total % 10)) % 10
     return _value_char(remainder)

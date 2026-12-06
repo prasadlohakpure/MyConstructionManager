@@ -620,7 +620,7 @@ def check_out_endpoint(req: CheckOutRequest):
             status_code=400,
             detail="Invalid check_out_time format (use ISO format)",
         )
-    check_out(
+    record = check_out(
         labor_id=req.labor_id,
         check_out_time=check_out_time,
     )

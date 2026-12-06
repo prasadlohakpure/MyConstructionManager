@@ -163,7 +163,7 @@ def test_attest_attendance():
         subcontractor="ABC Constructions",
         phone="+91-9876543210",
     )
-    record = check_in(
+    check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 15, 9, 0, 0),
@@ -192,7 +192,7 @@ def test_attest_attendance_reject():
         subcontractor="ABC Constructions",
         phone="+91-9876543210",
     )
-    record = check_in(
+    check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 15, 9, 0, 0),

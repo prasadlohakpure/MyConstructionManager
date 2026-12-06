@@ -1,7 +1,8 @@
-"""Attendance Management Module (US-3.1, US-3.2, US-3.3 - GA, Must)
+"""Attendance Management Module (US-3.1 & US-3.2 - GA, Must).
 
-Handles shared-phone crew check-in/check-out with supervisor OTP/PIN attestation
-for Indian construction sites where laborers don't have individual smartphones.
+Supports shared-phone crew check-in/check-out with supervisor OTP/PIN
+attestation for Indian construction sites where laborers don't have
+individual smartphones.
 """
 
 import uuid
@@ -106,19 +107,24 @@ class AttendanceRecord:
             "labor_name": self.labor_name,
             "role": self.role,
             "project_id": self.project_id,
-            "check_in_time": self.check_in_time.isoformat() if self.check_in_time else None,
-            "check_out_time": self.check_out_time.isoformat() if self.check_out_time else None,
+            "check_in_time": self.check_in_time.isoformat()
+            if self.check_in_time
+            else None,
+            "check_out_time": self.check_out_time.isoformat()
+            if self.check_out_time
+            else None,
             "attendance_date": self.attendance_date.isoformat(),
             "total_hours": self.total_hours,
             "attestation_status": self.attestation_status,
             "attested_by": self.attested_by,
-            "attested_at": self.attested_at.isoformat() if self.attested_at else None,
+            "attested_at": self.attested_at.isoformat()
+            if self.attested_at
+            else None,
             "otp_pin": self.otp_pin,
             "created_at": self.created_at.isoformat(),
         }
 
 
-# In-memory stores (replace with database in production)
 _labors: dict[str, Labor] = {}
 _attendances: dict[str, AttendanceRecord] = {}
 
@@ -142,7 +148,7 @@ def create_labor(
         aadhaar=aadhaar,
         epf_number=epf_number,
         esi_number=esi_number,
-        user_id=labor_id,
+        labor_id=labor_id,
     )
     _labors[labor.labor_id] = labor
     return labor
@@ -180,7 +186,6 @@ def check_in(
     today = date.today()
     now = check_in_time or datetime.now()
 
-    # Check if already checked in today
     existing = _find_attendance(labor_id, today)
     if existing and existing.check_in_time and not existing.check_out_time:
         raise ValueError(f"Labor {labor_id} already checked in today")
@@ -206,7 +211,7 @@ def check_out(
     today = date.today()
     record = _find_attendance(labor_id, today)
     if not record:
-        raise ValueError(f"No active check-in found for labor {labor_id} today")
+        raise ValueError(f"Labor {labor_id} not checked in today")
     if not record.check_in_time:
         raise ValueError(f"Labor {labor_id} has not checked in today")
     if record.check_out_time:

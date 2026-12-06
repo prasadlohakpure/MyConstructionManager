@@ -3,11 +3,14 @@
 import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from typing import List, Optional
 
 from datetime import date, datetime
+from pathlib import Path
 
 from gstin import validate_gstin, state_code_from_gstin
 from invoices import (
@@ -29,9 +32,6 @@ from sdr import (
     get_sync_status_summary,
 )
 from plugins import register_plugins
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from pathlib import Path
 from attendance import (
     create_labor,
     get_labor,
@@ -41,6 +41,7 @@ from attendance import (
     attest_attendance,
     get_attendance,
     list_attendances,
+    clear_attendances,
 )
 
 app = FastAPI(title="MyConstructionManager", version="0.1.0")
@@ -110,6 +111,7 @@ def gstin_state_code(gstin: str):
 # ============================================================
 # Invoice Management (US-1.1 — GA, Must)
 # ============================================================
+
 
 class InvoiceLineItem(BaseModel):
     description: str
@@ -263,8 +265,6 @@ def download_invoice_pdf(invoice_number: str):
     if invoice_number not in _invoices:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
-    from fastapi.responses import FileResponse
-
     pdf_path = f"/tmp/invoice_{invoice_number}.pdf"
     if not os.path.exists(pdf_path):
         # Regenerate if missing
@@ -287,6 +287,7 @@ def suggest_gst_rate_endpoint(contract_type: str):
 # ============================================================
 # Daily Site Report (SDR) — US-2.1 Mobile SDR Form (GA, Must)
 # ============================================================
+
 
 class SDRCreateRequest(BaseModel):
     report_date: str  # ISO date string
@@ -487,6 +488,7 @@ register_plugins(app)
 # Labor Attendance (Shared-Phone Model) — US-3.1 & US-3.2 (GA, Must)
 # ============================================================
 
+
 class LaborCreateRequest(BaseModel):
     name: str
     role: str
@@ -598,12 +600,12 @@ def check_in_endpoint(req: CheckInRequest):
             status_code=400,
             detail="Invalid check_in_time format (use ISO format)",
         )
-    record = check_in(
+    check_in_record = check_in(
         labor_id=req.labor_id,
         project_id=req.project_id,
         check_in_time=check_in_time,
     )
-    return AttendanceResponse(**record.to_dict())
+    return AttendanceResponse(**check_in_record.to_dict())
 
 
 @app.post("/api/v1/attendance/check-out", response_model=AttendanceResponse)
@@ -620,7 +622,7 @@ def check_out_endpoint(req: CheckOutRequest):
             status_code=400,
             detail="Invalid check_out_time format (use ISO format)",
         )
-    check_out(
+    record = check_out(
         labor_id=req.labor_id,
         check_out_time=check_out_time,
     )
@@ -673,15 +675,18 @@ def list_attendances_endpoint(
 
 
 # Mount frontend static files
-frontend_dir = Path(__file__).parent.parent / 'frontend' / 'dist'
+frontend_dir = Path(__file__).parent.parent / "frontend" / "dist"
 if frontend_dir.exists():
     app.mount(
-        "/", StaticFiles(directory=str(frontend_dir), html=True), name="static"
+        "/",
+        StaticFiles(directory=str(frontend_dir), html=True),
+        name="static",
     )
 
-    @app.get('/')
+    @app.get("/")
     async def serve_index():
-        return FileResponse(str(frontend_dir / 'index.html'))
+        return FileResponse(str(frontend_dir / "index.html"))
+
 
 if __name__ == "__main__":
     import uvicorn

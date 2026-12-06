@@ -5,6 +5,7 @@ from datetime import date, datetime
 from attendance import (
     AttendanceStatus,
     create_labor,
+    get_attendance,
     get_labor,
     list_attendances,
     list_labors,
@@ -118,7 +119,7 @@ def test_check_out():
     )
     check_in_time = datetime(2026, 1, 15, 9, 0, 0)
     check_out_time = datetime(2026, 1, 15, 17, 0, 0)
-    check_in(
+    record = check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=check_in_time,
@@ -129,6 +130,21 @@ def test_check_out():
     )
     assert checked_out.check_out_time == check_out_time
     assert checked_out.total_hours == 8.0
+
+
+def test_check_out_without_check_in():
+    _clear()
+    labor = create_labor(
+        name="Rajesh Kumar",
+        role="Mason",
+        subcontractor="ABC Constructions",
+        phone="+91-9876543210",
+    )
+    try:
+        check_out(labor_id=labor.labor_id, check_out_time=datetime(2026, 1, 15, 17, 0, 0))
+        assert False, "Should have raised ValueError"
+    except ValueError as e:
+        assert "No active check-in found" in str(e)
 
 
 def test_double_check_in():
@@ -163,7 +179,7 @@ def test_attest_attendance():
         subcontractor="ABC Constructions",
         phone="+91-9876543210",
     )
-    check_in(
+    record = check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 15, 9, 0, 0),
@@ -192,7 +208,7 @@ def test_attest_attendance_reject():
         subcontractor="ABC Constructions",
         phone="+91-9876543210",
     )
-    check_in(
+    record = check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 15, 9, 0, 0),

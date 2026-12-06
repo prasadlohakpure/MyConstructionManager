@@ -29,6 +29,9 @@ from sdr import (
     get_sync_status_summary,
 )
 from plugins import register_plugins
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pathlib import Path
 from attendance import (
     create_labor,
     get_labor,
@@ -668,6 +671,15 @@ def list_attendances_endpoint(
     )
     return [AttendanceResponse(**r.to_dict()) for r in records]
 
+
+# Mount frontend static files
+frontend_dir = Path(__file__).parent.parent / 'frontend' / 'dist'
+if frontend_dir.exists():
+    app.mount('/', StaticFiles(directory=str(frontend_dir), html=True), name='static')
+
+    @app.get('/')
+    async def serve_index():
+        return FileResponse(str(frontend_dir / 'index.html'))
 
 if __name__ == "__main__":
     import uvicorn

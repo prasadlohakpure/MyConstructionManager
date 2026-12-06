@@ -624,7 +624,10 @@ def check_out_endpoint(req: CheckOutRequest):
     return AttendanceResponse(**record.to_dict())
 
 
-@app.post("/api/v1/attendance/{attendance_id}/attest", response_model=AttendanceResponse)
+@app.post(
+    "/api/v1/attendance/{attendance_id}/attest",
+    response_model=AttendanceResponse,
+)
 def attest_attendance_endpoint(attendance_id: str, req: AttestRequest):
     """Attest (approve/reject) attendance with supervisor OTP/PIN."""
     record = attest_attendance(
@@ -636,7 +639,10 @@ def attest_attendance_endpoint(attendance_id: str, req: AttestRequest):
     return AttendanceResponse(**record.to_dict())
 
 
-@app.get("/api/v1/attendance/{attendance_id}", response_model=AttendanceResponse)
+@app.get(
+    "/api/v1/attendance/{attendance_id}",
+    response_model=AttendanceResponse,
+)
 def get_attendance_endpoint(attendance_id: str):
     """Get an attendance record by ID."""
     record = get_attendance(attendance_id)

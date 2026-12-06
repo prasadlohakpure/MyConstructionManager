@@ -21,6 +21,12 @@ from sdr import (
     get_sdr,
     list_sdrs,
     save_sdr_photo,
+    sync_sdr,
+    retry_sdr_sync,
+    mark_sdr_sync_failed,
+    list_pending_sync_sdrs,
+    list_failed_sync_sdrs,
+    get_sync_status_summary,
 )
 
 app = FastAPI(title="MyConstructionManager", version="0.1.0")
@@ -391,6 +397,72 @@ def upload_sdr_photo(
         caption=caption,
     )
     return photo_record
+
+
+@app.post("/api/v1/sdr/{sdr_id}/submit-offline", response_model=SDRResponse)
+def submit_offline_sdr_endpoint(sdr_id: str):
+    """Submit an SDR while offline (queued for sync).
+
+    Implements US-2.2 Offline Capture & Sync (GA, Must):
+      - SDR form works offline (cached locally)
+      - Submitted offline SDRs queued for sync
+      - Sync status tracked (Pending/Synced/Failed)
+    """
+    sdr = get_sdr(sdr_id)
+    if not sdr:
+        raise HTTPException(status_code=404, detail="SDR not found")
+    sdr.submit_offline()
+    return SDRResponse(**sdr.to_dict())
+
+
+@app.post("/api/v1/sdr/{sdr_id}/sync", response_model=SDRResponse)
+def sync_sdr_endpoint(sdr_id: str):
+    """Sync an offline SDR to the server."""
+    try:
+        sdr = sync_sdr(sdr_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return SDRResponse(**sdr.to_dict())
+
+
+@app.post("/api/v1/sdr/{sdr_id}/retry-sync", response_model=SDRResponse)
+def retry_sdr_sync_endpoint(sdr_id: str):
+    """Retry sync for a failed SDR."""
+    try:
+        sdr = retry_sdr_sync(sdr_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return SDRResponse(**sdr.to_dict())
+
+
+@app.post("/api/v1/sdr/{sdr_id}/mark-sync-failed", response_model=SDRResponse)
+def mark_sdr_sync_failed_endpoint(sdr_id: str, error_message: str):
+    """Mark SDR sync as failed."""
+    try:
+        sdr = mark_sdr_sync_failed(sdr_id, error_message)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return SDRResponse(**sdr.to_dict())
+
+
+@app.get("/api/v1/sdr/pending-sync", response_model=List[SDRResponse])
+def list_pending_sync_sdrs_endpoint():
+    """List all SDRs pending sync (offline submissions)."""
+    sdrs = list_pending_sync_sdrs()
+    return [SDRResponse(**s.to_dict()) for s in sdrs]
+
+
+@app.get("/api/v1/sdr/failed-sync", response_model=List[SDRResponse])
+def list_failed_sync_sdrs_endpoint():
+    """List all SDRs with failed sync."""
+    sdrs = list_failed_sync_sdrs()
+    return [SDRResponse(**s.to_dict()) for s in sdrs]
+
+
+@app.get("/api/v1/sdr/sync-summary", response_model=dict)
+def get_sync_status_summary_endpoint():
+    """Get sync status summary for dashboard."""
+    return get_sync_status_summary()
 
 
 if __name__ == "__main__":

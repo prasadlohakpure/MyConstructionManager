@@ -2,14 +2,26 @@
 
 from datetime import date
 
-from sdr import SDRStatus, create_sdr, get_sdr, list_sdrs, save_sdr_photo
+from sdr import (
+    SDRStatus,
+    clear_sdrs,
+    create_sdr,
+    get_sdr,
+    list_sdrs,
+    save_sdr_photo,
+    submit_offline_sdr,
+    sync_sdr,
+    retry_sdr_sync,
+    mark_sdr_sync_failed,
+    list_pending_sync_sdrs,
+    list_failed_sync_sdrs,
+    get_sync_status_summary,
+)
 
 
 def _clear_sdrs():
     """Clear the in-memory SDR store for test isolation."""
-    import sdr
-
-    sdr._sdrs.clear()
+    clear_sdrs()
 
 
 def test_create_sdr():
@@ -182,3 +194,257 @@ def test_save_sdr_photo():
     updated_sdr = get_sdr(sdr.sdr_id)
     assert len(updated_sdr.photos) == 1
     assert updated_sdr.photos[0]["filename"] == "site_photo.jpg"
+
+
+def test_create_offline_sdr():
+    _clear_sdrs()
+    sdr = create_sdr(
+        report_date=date(2026, 1, 15),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Sunny",
+        labor_count_own=5,
+        labor_count_subcontractor=2,
+        work_completed="Work A",
+        work_planned="Work B",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    assert sdr.is_offline is True
+    assert sdr.status == SDRStatus.PENDING_SYNC
+    assert sdr.sync_attempts == 0
+
+
+def test_submit_offline_sdr():
+    _clear_sdrs()
+    sdr = submit_offline_sdr(
+        report_date=date(2026, 1, 15),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Sunny",
+        labor_count_own=5,
+        labor_count_subcontractor=2,
+        work_completed="Work A",
+        work_planned="Work B",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+    )
+    assert sdr.is_offline is True
+    assert sdr.status == SDRStatus.PENDING_SYNC
+
+
+def test_sync_sdr():
+    _clear_sdrs()
+    sdr = create_sdr(
+        report_date=date(2026, 1, 15),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Sunny",
+        labor_count_own=5,
+        labor_count_subcontractor=2,
+        work_completed="Work A",
+        work_planned="Work B",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    assert sdr.status == SDRStatus.PENDING_SYNC
+
+    synced = sync_sdr(sdr.sdr_id)
+    assert synced.status == SDRStatus.SYNCED
+    assert synced.is_offline is False
+    assert synced.sync_attempts == 1
+    assert synced.last_sync_attempt is not None
+
+
+def test_mark_sdr_sync_failed():
+    _clear_sdrs()
+    sdr = create_sdr(
+        report_date=date(2026, 1, 15),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Sunny",
+        labor_count_own=5,
+        labor_count_subcontractor=2,
+        work_completed="Work A",
+        work_planned="Work B",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    failed = mark_sdr_sync_failed(sdr.sdr_id, "Network timeout")
+    assert failed.status == SDRStatus.SYNC_FAILED
+    assert failed.sync_error == "Network timeout"
+    assert failed.sync_attempts == 1
+
+
+def test_retry_sdr_sync():
+    _clear_sdrs()
+    sdr = create_sdr(
+        report_date=date(2026, 1, 15),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Sunny",
+        labor_count_own=5,
+        labor_count_subcontractor=2,
+        work_completed="Work A",
+        work_planned="Work B",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    mark_sdr_sync_failed(sdr.sdr_id, "Network timeout")
+    assert sdr.status == SDRStatus.SYNC_FAILED
+
+    retried = retry_sdr_sync(sdr.sdr_id)
+    assert retried.status == SDRStatus.PENDING_SYNC
+    assert retried.sync_error is None
+
+
+def test_list_pending_sync_sdrs():
+    _clear_sdrs()
+    create_sdr(
+        report_date=date(2026, 1, 10),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Sunny",
+        labor_count_own=5,
+        labor_count_subcontractor=2,
+        work_completed="Work A",
+        work_planned="Work B",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    create_sdr(
+        report_date=date(2026, 1, 15),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Rainy",
+        labor_count_own=3,
+        labor_count_subcontractor=1,
+        work_completed="Work C",
+        work_planned="Work D",
+        material_consumed="None",
+        delays_issues="Rain delay",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    synced = create_sdr(
+        report_date=date(2026, 1, 20),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Cloudy",
+        labor_count_own=2,
+        labor_count_subcontractor=1,
+        work_completed="Work E",
+        work_planned="Work F",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    synced.sync()
+
+    pending = list_pending_sync_sdrs()
+    assert len(pending) == 2
+    assert all(s.status == SDRStatus.PENDING_SYNC for s in pending)
+
+
+def test_list_failed_sync_sdrs():
+    _clear_sdrs()
+    sdr = create_sdr(
+        report_date=date(2026, 1, 15),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Rainy",
+        labor_count_own=3,
+        labor_count_subcontractor=1,
+        work_completed="Work C",
+        work_planned="Work D",
+        material_consumed="None",
+        delays_issues="Rain delay",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    mark_sdr_sync_failed(sdr.sdr_id, "Network timeout")
+
+    failed = list_failed_sync_sdrs()
+    assert len(failed) == 1
+    assert failed[0].status == SDRStatus.SYNC_FAILED
+
+
+def test_get_sync_status_summary():
+    _clear_sdrs()
+    s1 = create_sdr(
+        report_date=date(2026, 1, 10),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Sunny",
+        labor_count_own=5,
+        labor_count_subcontractor=2,
+        work_completed="Work A",
+        work_planned="Work B",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    s1.sync()
+
+    create_sdr(
+        report_date=date(2026, 1, 15),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Rainy",
+        labor_count_own=3,
+        labor_count_subcontractor=1,
+        work_completed="Work C",
+        work_planned="Work D",
+        material_consumed="None",
+        delays_issues="Rain delay",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+
+    create_sdr(
+        report_date=date(2026, 1, 20),
+        project_id="PROJ-001",
+        project_name="Project A",
+        weather="Cloudy",
+        labor_count_own=2,
+        labor_count_subcontractor=1,
+        work_completed="Work E",
+        work_planned="Work F",
+        material_consumed="None",
+        delays_issues="None",
+        language="en",
+        reported_by="user1",
+        is_offline=True,
+    )
+    mark_sdr_sync_failed(list_pending_sync_sdrs()[0].sdr_id, "Network timeout")
+
+    summary = get_sync_status_summary()
+    assert summary["total"] == 3
+    assert summary["synced"] == 1
+    assert summary["pending"] == 1
+    assert summary["failed"] == 1
+    assert summary["submitted"] == 0

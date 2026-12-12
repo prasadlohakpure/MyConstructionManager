@@ -368,8 +368,13 @@ def list_sdrs_endpoint(
 
 @app.post(
     "/api/v1/sdr/{sdr_id}/photos",
+    response_model=SDRResponse,
 )
-def upload_sdr_photo(sdr_id: str, filename: str, caption: Optional[str] = None):
+def upload_sdr_photo(
+    sdr_id: str,
+    filename: str,
+    caption: Optional[str] = None,
+):
     """Upload a photo attachment to an SDR."""
     sdr = get_sdr(sdr_id)
     if not sdr:

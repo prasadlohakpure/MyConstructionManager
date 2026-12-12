@@ -3,9 +3,14 @@ name: CI/CD - Build, Test & Deploy
 on:
   push:
     branches: [master]
+    tags: ["v*"]
   pull_request:
     branches: [master]
     types: [opened, synchronize, reopened]
+
+env:
+  REGISTRY: docker.io
+  IMAGE_NAME: prasoldo-hakpure/myconstructionmanager_oss
 
 jobs:
   lint-and-test:
@@ -46,7 +51,7 @@ jobs:
   docker-build-and-push:
     needs: lint-and-test
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read
       packages: write
@@ -63,12 +68,14 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: prasoldo-hakpure/myconstructionmanager
+          images: ${{ env.IMAGE_NAME }}
           tags: |
-            type=ref,event=branch
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -78,16 +85,5 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-  release-on-tag:
-    needs: docker-build-and-push
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
-          generate_release_notes: true
+      - name: Print image digest
+        run: echo "Image: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}"

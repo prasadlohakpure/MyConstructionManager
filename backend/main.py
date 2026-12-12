@@ -366,7 +366,9 @@ def list_sdrs_endpoint(
     return [SDRResponse(**s.to_dict()) for s in sdrs]
 
 
-@app.post("/api/v1/sdr/{sdr_id}/photos")
+@app.post(
+    "/api/v1/sdr/{sdr_id}/photos",
+)
 def upload_sdr_photo(sdr_id: str, filename: str, caption: Optional[str] = None):
     """Upload a photo attachment to an SDR."""
     sdr = get_sdr(sdr_id)
@@ -539,7 +541,11 @@ def list_labors_endpoint(
     subcontractor: Optional[str] = None,
 ):
     """List labor records with optional filtering."""
-    labors = list_labors(project_id=project_id, role=role, subcontractor=subcontractor)
+    labors = list_labors(
+        project_id=project_id,
+        role=role,
+        subcontractor=subcontractor,
+    )
     return [LaborResponse(**labor.to_dict()) for labor in labors]
 
 
@@ -579,10 +585,7 @@ def check_out_endpoint(req: CheckOutRequest):
             status_code=400,
             detail="Invalid check_out_time format (use ISO format)",
         )
-    record = check_out(
-        labor_id=req.labor_id,
-        check_out_time=check_out_time,
-    )
+    record = check_out(labor_id=req.labor_id, check_out_time=check_out_time)
     return AttendanceResponse(**record.to_dict())
 
 

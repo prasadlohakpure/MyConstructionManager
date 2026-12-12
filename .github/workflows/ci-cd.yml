@@ -1,15 +1,11 @@
-name: CI/CD — Lint, Test & Docker Release
+name: CI/CD - Build, Test & Deploy
 
 on:
   push:
     branches: [master]
-    tags: ["v*"]
   pull_request:
     branches: [master]
-
-env:
-  REGISTRY: docker.io
-  IMAGE_NAME: prasadlohakpure/myconstructionmanager_oss
+    types: [opened, synchronize, reopened]
 
 jobs:
   lint-and-test:
@@ -25,31 +21,32 @@ jobs:
       - name: Install backend deps
         run: |
           cd backend
-          python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest flake8
+          pip install pytest flake8 pytest-cov
 
       - name: Run flake8 lint
         run: cd backend && flake8 .
 
-      - name: Run tests
-        run: cd backend && pytest
+      - name: Run backend tests
+        run: cd backend && pytest --cov=.
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Install frontend deps & build
+      - name: Install frontend deps
         working-directory: frontend
-        run: |
-          npm ci
-          npm run build
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
 
   docker-build-and-push:
     needs: lint-and-test
     runs-on: ubuntu-latest
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     permissions:
       contents: read
       packages: write
@@ -62,22 +59,16 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Extract metadata (tags, labels)
+      - name: Extract Docker metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.IMAGE_NAME }}
+          images: prasoldo-hakpure/myconstructionmanager
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable={{is_default_branch}}
-          labels: |
-            org.opencontainers.image.title=MyConstructionManager
-            org.opencontainers.image.source=https://github.com/prasadlohakpure/MyConstructionManager
-            org.opencontainers.image.revision=${{ github.sha }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -86,3 +77,17 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  release-on-tag:
+    needs: docker-build-and-push
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
+          generate_release_notes: true

@@ -73,9 +73,9 @@ export default function SDRForm() {
     },
   };
 
-  const t = (key: string) => translations[language][key] || translations.en[key];
+  const t = (key) => translations[language][key] || translations.en[key];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     // TODO: Call POST /api/v1/sdr API endpoint
     // const response = await fetch('[API_ENDPOINT]/api/v1/sdr', {

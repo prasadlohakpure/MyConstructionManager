@@ -26,6 +26,8 @@ skills:
     path: .aidlc/skills/release-manager.md
   - id: post-pr-hook
     path: .aidlc/skills/post-pr-hook.md
+  - id: ui-screenshot-verification
+    path: .aidlc/skills/ui-screenshot-verification.md
 
 agents:
   - id: market-researcher

@@ -8,39 +8,15 @@
 //   uipro analyze "GST invoice creation form" --domain product --stack react
 // Placeholder components below marked with TODO: replace with actual implementation
 
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 
-interface GSTInvoiceLineItem {
-  id: string;
-  description: string;
-  hsnSac: string;
-  quantity: number;
-  unit: string;
-  rate: number;
-  amount: number;
-}
-
-export interface GSTInvoiceFormData {
-  invoiceNumber: string;
-  invoiceDate: string;
-  clientGstin: string;
-  vendorGstin: string;
-  companyStateCode: string;
-  items: GSTInvoiceLineItem[];
-  gstRatePercent: number;
-  placeOfSupplyStateCode?: string;
-  reverseCharge: boolean;
-  linkedProject?: string;
-  linkedMilestone?: string;
-  linkedPo?: string;
-  linkedChangeOrder?: string;
-}
+const GSTInvoiceFormData = {};
 
 export const GST_RATE_OPTIONS = [
   { value: 5, label: '5% - Affordable Housing' },
   { value: 12, label: '12% - Other Construction' },
   { value: 18, label: '18% - Works Contract' },
-] as const;
+];
 
 export const GST_STATE_CODES = [
   { code: '01', name: 'Jammu and Kashmir' },
@@ -49,9 +25,9 @@ export const GST_STATE_CODES = [
   { code: '27', name: 'Maharashtra' },
   { code: '29', name: 'Karnataka' },
   { code: '33', name: 'Tamil Nadu' },
-] as const;
+];
 
-const initialItem: GSTInvoiceLineItem = {
+const initialItem = {
   id: crypto.randomUUID(),
   description: '',
   hsnSac: '',
@@ -62,7 +38,7 @@ const initialItem: GSTInvoiceLineItem = {
 };
 
 export default function GSTInvoiceForm() {
-  const [formData, setFormData] = useState<GSTInvoiceFormData>({
+  const [formData, setFormData] = useState({
     invoiceNumber: '',
     invoiceDate: new Date().toISOString().split('T')[0],
     clientGstin: '',
@@ -75,11 +51,11 @@ export default function GSTInvoiceForm() {
   });
 
   const [submitting, setSubmitting] = useState(false);
-  const [generatedPdfUrl, setGeneratedPdfUrl] = useState<string | null>(null);
-  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [generatedPdfUrl, setGeneratedPdfUrl] = useState(null);
+  const [validationErrors, setValidationErrors] = useState({});
 
-  const validateForm = (): boolean => {
-    const errors: Record<string, string> = {};
+  const validateForm = () => {
+    const errors = {};
     if (!formData.invoiceNumber.trim()) errors.invoiceNumber = 'Invoice number is required';
     if (!formData.clientGstin.trim()) errors.clientGstin = 'GSTIN is required';
     if (formData.clientGstin && !/^[0-9]{2}[A-Z0-9]{13}[A-Z0-9]$/.test(formData.clientGstin.toUpperCase())) {
@@ -105,16 +81,10 @@ export default function GSTInvoiceForm() {
     };
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!validateForm()) return;
     setSubmitting(true);
-    // TODO: Call POST /api/v1/invoices API endpoint
-    // const response = await fetch('[API_ENDPOINT]/api/v1/invoices', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify(formData),
-    // });
     setSubmitting(false);
     setGeneratedPdfUrl(`/api/v1/invoices/${formData.invoiceNumber}/pdf`);
   };
@@ -202,7 +172,7 @@ export default function GSTInvoiceForm() {
         <div>
           <label>Items</label>
           {formData.items.map((item, idx) => (
-            <div key={item.id} style={{ display: 'flex', gap: '0.5rem', gap: '0.5rem', marginBottom: '0.5rem' }}>
+            <div key={item.id} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
               <input
                 type="text"
                 placeholder="Description"
@@ -294,7 +264,7 @@ export default function GSTInvoiceForm() {
         </div>
 
         <div style={{ background: '#f8f9fa', padding: '1rem', borderRadius: '4px', marginBottom: '1rem' }}>
-          <h4>Tax Summary</td>
+          <h4>Tax Summary</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
             <div><span>Subtotal:</span> <span style={{ float: 'right' }}>{totals.subtotal.toFixed(2)}</span></div>
             <div><span>CGST:</span> <span style={{ float: 'right' }}>{totals.cgst.toFixed(2)}</span></div>

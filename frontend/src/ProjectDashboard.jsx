@@ -123,7 +123,7 @@ export default function ProjectDashboard() {
                     padding: '4px 8px',
                     borderRadius: '4px',
                     fontSize: '12px',
-                    color: p.status === 'Active' ? '#155724',
+                    color: p.status === 'Active' ? '#155724' : '#721c24',
                     backgroundColor: p.status === 'Active' ? '#d4edda' : '#f8d7da'
                   }}>
                     {p.status}

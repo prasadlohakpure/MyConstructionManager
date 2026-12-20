@@ -127,7 +127,7 @@ export default function RoleBasedAccess() {
                 ))}
               </select>
             </div>
-            <div style={{ gridColumn: '1 / -1' }}>
+            <div style={{ gridColumn: 'span 2' }}>
               <label>Projects</label>
               <select
                 multiple
@@ -161,6 +161,5 @@ export default function RoleBasedAccess() {
           </div>
         </div>
       </div>
-    </div>
-  );
+    );
 }

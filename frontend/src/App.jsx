@@ -18,7 +18,7 @@ import UPIPayments from './UpiPayments';
 import ProjectDashboard from './ProjectDashboard';
 import RoleBasedAccess from './RoleBasedAccess';
 
-export default function ConstructionManagerApp() {
+function ConstructionManagerApp() {
   const [activeScreen, setActiveScreen] = useState('dashboard');
 
   const screens = {

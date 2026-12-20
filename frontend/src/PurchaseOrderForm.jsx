@@ -10,15 +10,7 @@
 
 import React, { useState } from 'react';
 
-interface POLineItem {
-  id: string;
-  material: string;
-  hsnSac: string;
-  quantity: number;
-  unit: string;
-  rate: number;
-  amount: number;
-}
+const POLineItem = {};
 
 export default function PurchaseOrderForm() {
   const [formData, setFormData] = useState({

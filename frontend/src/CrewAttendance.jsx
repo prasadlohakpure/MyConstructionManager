@@ -90,13 +90,13 @@ export default function CrewAttendance() {
       });
       if (response.ok) {
         const result = await response.json();
-        setCrew(crew.map(w => {
-          if (w.id === worker.labor_id || w.labor_id === worker.labor_id) {
-            return { ...w, checkedIn: false, checkOutTime: new Date().toISOString() };
-          }
-          return w;
-        });
-        setSuccess('Check-out recorded successfully');
+          setCrew(crew.map(w => {
+            if (w.id === worker.labor_id || w.labor_id === worker.labor_id) {
+              return { ...w, checkedIn: false, checkOutTime: new Date().toISOString() };
+            }
+            return w;
+          }));
+          setSuccess('Check-out recorded successfully');
         setTimeout(() => setSuccess(''), 3000);
       } else {
         throw new Error('Check-out failed');
@@ -177,7 +177,7 @@ export default function CrewAttendance() {
             <th style={{ padding: '8px', textAlign: 'center' }}>Status</th>
             <th style={{ padding: '8px', textAlign: 'center' }}>Action</th>
             <th style={{ padding: '8px', textAlign: 'center' }}>Check-in</th>
-            <th style={{ padding: '8px', textAlign: 'center' }}</th>
+            <th style={{ padding: '8px', textAlign: 'center' }}></th>
           </tr>
         </thead>
         <tbody>

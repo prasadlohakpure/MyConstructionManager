@@ -1,7 +1,7 @@
 // ============================================================================
 // MyConstructionManager - Role-Based Access Control UI (US-8.2 - GA, Must)
 // ============================================================================
-// PLACEHOLDERS TO REPLACE:
+// PLACEHOLDES TO REPLACE:
 // - [API_ENDPOINT] - Replace with actual API base URL
 // - [USER_MANAGEMENT_API] - Replace with user management endpoints
 // - [ROLE_PERMISSIONS_API] - Replace with role permissions endpoint
@@ -160,6 +160,7 @@ export default function RoleBasedAccess() {
             </div>
           </div>
         </div>
-      </div>
-    );
+      )}
+    </div>
+  );
 }

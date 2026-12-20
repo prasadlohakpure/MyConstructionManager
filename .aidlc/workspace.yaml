@@ -1,0 +1,181 @@
+version: "1.0"
+name: "MyConstructionManager SaaS"
+
+skills:
+  - id: market-researcher
+    path: .aidlc/skills/market-researcher.md
+  - id: competitor-analyst
+    path: .aidlc/skills/competitor-analyst.md
+  - id: product-manager
+    path: .aidlc/skills/product-manager.md
+  - id: ux-ui-designer
+    path: .aidlc/skills/ux-ui-designer.md
+  - id: solutions-architect
+    path: .aidlc/skills/solutions-architect.md
+  - id: indian-market-adaptor
+    path: .aidlc/skills/indian-market-adaptor.md
+  - id: pr-reviewer
+    path: .aidlc/skills/pr-reviewer.md
+  - id: test-verifier
+    path: .aidlc/skills/test-verifier.md
+  - id: pre-pr-verification
+    path: .aidlc/skills/pre-pr-verification.md
+  - id: pr-raiser
+    path: .aidlc/skills/pr-raiser.md
+  - id: release-manager
+    path: .aidlc/skills/release-manager.md
+  - id: post-pr-hook
+    path: .aidlc/skills/post-pr-hook.md
+
+agents:
+  - id: market-researcher
+    name: "Market Researcher"
+    skills: [market-researcher]
+    model: claude-sonnet-4-5
+    capabilities: [files]
+    description: "Indian construction market segmentation, pain points, buyer behavior"
+  - id: competitor-analyst
+    name: "Competitor Analyst"
+    skills: [competitor-analyst]
+    model: claude-sonnet-4-5
+    capabilities: [files]
+    description: "Global + Indian competitor landscape, gap analysis"
+  - id: product-manager
+    name: "Product Manager / Spec Writer"
+    skills: [product-manager]
+    model: claude-sonnet-4-5
+    capabilities: [files]
+    description: "PRD, feature spec, user stories, success metrics"
+  - id: ux-ui-designer
+    name: "UX/UI Designer"
+    skills: [ux-ui-designer]
+    model: claude-sonnet-4-5
+    capabilities: [files]
+    description: "Wireframes, design system, mobile field UX, localization"
+  - id: solutions-architect
+    name: "Solutions Architect"
+    skills: [solutions-architect]
+    model: claude-sonnet-4-5
+    capabilities: [files]
+    description: "Tech stack, data model, API, infra, mobile strategy"
+  - id: indian-market-adaptor
+    name: "Indian Market Adaptor"
+    skills: [indian-market-adaptor]
+    model: claude-sonnet-4-5
+    capabilities: [files]
+    description: "GST, INR/UPI, localization, compliance, GTM for India"
+  - id: pr-reviewer
+    name: "PR Reviewer"
+    skills: [pr-reviewer]
+    model: claude-sonnet-4-5
+    capabilities: [files, github]
+    description: "Reviews PRs against PRDs, feature specs, and story DODs"
+  - id: test-verifier
+    name: "Test & Verifier"
+    skills: [test-verifier]
+    model: claude-sonnet-4-5
+    capabilities: [files]
+    description: "Tests and verifies each implemented story before PR review"
+  - id: pre-pr-verification
+    name: "Pre-PR Verification"
+    skills: [pre-pr-verification]
+    model: claude-sonnet-4-5
+    capabilities: [files]
+    description: "Runs lint, build, test, Docker build before PR is raised"
+  - id: pr-raiser
+    name: "PR Raiser"
+    skills: [pr-raiser]
+    model: claude-sonnet-4-5
+    capabilities: [files, github]
+    description: "Raises PRs with code verification, screenshots, and complete description"
+  - id: release-manager
+    name: "Release Manager"
+    skills: [release-manager]
+    model: claude-sonnet-4-5
+    capabilities: [files, github]
+    description: "Manages release versioning, git tagging, and CI/CD monitoring"
+
+pipelines:
+  - id: spec-pipeline
+    steps:
+      - agent: market-researcher
+        produces: ["docs/market-research/market-segments.md"]
+        human_review: true
+      - agent: competitor-analyst
+        produces: ["docs/competitor-analysis/competitor-landscape.md"]
+        human_review: true
+      - agent: product-manager
+        produces: ["docs/specs/PRD.md"]
+        human_review: true
+      - agent: ux-ui-designer
+        produces: ["docs/design/wireframes.md"]
+        human_review: true
+      - agent: solutions-architect
+        produces: ["docs/architecture/architecture.md"]
+        human_review: true
+      - agent: indian-market-adaptor
+        produces: ["docs/indian-market/gtm-india.md"]
+        human_review: true
+
+  - id: spec-implementation
+    steps:
+      - agent: pre-pr-verification
+        produces: ["docs/specs/pre-pipeline-check.md"]
+        human_review: true
+      - agent: product-manager
+        produces: ["docs/specs/feature-spec.md"]
+        human_review: true
+      - agent: ux-ui-designer
+        produces: ["docs/design/information-architecture.md", "docs/design/wireframes.md"]
+        human_review: true
+      - agent: solutions-architect
+        produces: ["docs/architecture/architecture.md", "docs/architecture/api-design.md"]
+        human_review: true
+      - agent: ux-ui-designer
+        produces: ["docs/design/mobile-field-ux.md"]
+        human_review: true
+      - agent: indian-market-adaptor
+        produces: ["docs/indian-market/gst-compliance.md", "docs/indian-market/payments-india.md", "docs/indian-market/localization.md", "docs/indian-market/compliance-india.md", "docs/indian-market/gtm-india.md"]
+        human_review: true
+
+  - id: pr-raiser-pipeline
+    steps:
+      - agent: product-manager
+        produces: ["docs/specs/PRD.md"]
+        human_review: true
+      - agent: pr-reviewer
+        produces: ["docs/pr-reviews/PRD-review.md"]
+        human_review: true
+      - agent: pr-raiser
+        produces: ["docs/pr-descriptions/PRD-pr-description.md"]
+        human_review: true
+      - agent: pr-reviewer
+        produces: ["docs/pr-reviews/PRD-review.md"]
+        human_review: true
+      - agent: pr-reviewer
+        produces: ["docs/pr-reviews/PRD-final-approval.md"]
+        human_review: true
+
+  - id: story-implementation
+    steps:
+      - agent: product-manager
+        produces: ["docs/specs/feature-spec.md"]
+        human_review: true
+      - agent: pr-reviewer
+        produces: ["docs/pr-reviews/feature-spec-review.md"]
+        human_review: true
+      - agent: test-verifier
+        produces: ["docs/test-results/feature-spec-test.md"]
+        human_review: true
+      - agent: pr-raiser
+        produces: ["docs/pr-descriptions/feature-spec-pr-description.md"]
+        human_review: true
+      - agent: pr-reviewer
+        produces: ["docs/pr-reviews/feature-spec-pr-review.md"]
+        human_review: true
+      - agent: pr-reviewer
+        produces: ["docs/pr-reviews/feature-spec-final-approval.md"]
+        human_review: true
+
+on_failure: stop
+environment: {}

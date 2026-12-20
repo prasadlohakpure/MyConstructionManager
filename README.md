@@ -103,15 +103,15 @@ All specs in `MyConstructionManagerAIDLC` repo:
 
 | Repository | Purpose | URL |
 |------------|---------|-----|
-| MyConstructionManager | Application code | https://github.com/prasoldo-hakpure/MyConstructionManager |
-| MyConstructionManagerAIDLC | Specs & AIDLC workspace | https://github.com/prasoldo-hakpure/MyConstructionManagerAIDLC |
+| MyConstructionManager | Application code | https://github.com/prasadlohakpure/MyConstructionManager |
+| MyConstructionManagerAIDLC | Specs & AIDLC workspace | https://github.com/prasadlohakpure/MyConstructionManagerAIDLC |
 
 ## Docker
 
-- Image: `prasoldo-hakpure/myconstructionmanager_oss`
-- Build: `docker build -t prasoldo-hakpure/myconstructionmanager_oss .`
-- Run: `docker run -p 8000:8000 prasoldo-hakpure/myconstructionmanager_oss`
-- Docker Hub: https://hub.docker.com/r/prasoldo-hakpure/myconstructionmanager_oss
+- Image: `prasadlohakpure/myconstructionmanager_oss`
+- Build: `docker build -t prasadlohakpure/myconstructionmanager_oss .`
+- Run: `docker run -p 8000:8000 prasadlohakpure/myconstructionmanager_oss`
+- Docker Hub: https://hub.docker.com/r/prasadlohakpure/myconstructionmanager_oss
 
 ## Premium Features (SaaS Tiers)
 

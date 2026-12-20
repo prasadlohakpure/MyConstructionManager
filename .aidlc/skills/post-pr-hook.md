@@ -41,8 +41,9 @@ The PR Reviewer agent will:
 ### 4. Post Screenshots in PR Comment (after frontend changes)
 If the PR includes frontend changes (`frontend/src/` or `frontend/dist/screenshots/`):
 - List all screenshots in `frontend/dist/screenshots/`
-- Post a comment on the PR with screenshot status
+- Post actual screenshot images (not just filenames) on the PR as a comment
 - Status: `📸 SCREENSHOT VERIFIED` or `❌ SCREENSHOT FAILED`
+- Screenshot verification is done by the **local agent**, NOT GitHub Actions
 
 ### 5. Post Review Result
 - If `✅ APPROVE`: Post a confirmation comment on the PR and notify the maintainer that the PR is ready to merge.
@@ -56,7 +57,7 @@ Post a summary comment on the PR:
 - `🔄 POST-PR HOOK TRIGGERED` — PR reviewer invoked for PR #<N>
 - `✅ PR REVIEWER APPROVED` — ready to merge
 - `❌ PR REVIEWER REQUESTED CHANGES` — see numbered list above
-- `📸 SCREENSHOT VERIFIED` — all UI screens render correctly per ADR/UOW
+- `📸 SCREENSHOT VERIFIED` — all UI screens render correctly per ADR/UOW (local agent verified)
 
 ## Constraints
 - This hook runs AFTER every PR edit, not before
@@ -65,6 +66,7 @@ Post a summary comment on the PR:
 - If `aidlc agent run pr-reviewer` fails, post an error comment on the PR
 - Git push is a code operation only; PR comments/reviews require `gh` or web UI
 - Always post screenshots in PR comments after frontend changes
+- Screenshot verification is done by local agent — NOT by GitHub Actions workflow
 
 ## Example
 After `gh pr edit 1 --body "..."`:
@@ -72,5 +74,5 @@ After `gh pr edit 1 --body "..."`:
 🔄 POST-PR HOOK TRIGGERED — Invoking PR Reviewer for PR #1
 aidlc agent run pr-reviewer --pr 1
 → ✅ PR REVIEWER APPROVED — PR #1 ready to merge
-📸 SCREENSHOT VERIFIED — 8 screenshots captured and posted
+📸 SCREENSHOT VERIFIED — 8 screenshots captured locally and posted to PR comment
 ```

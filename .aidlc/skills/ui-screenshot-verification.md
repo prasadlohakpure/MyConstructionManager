@@ -21,12 +21,13 @@ Open each screenshot in `frontend/dist/screenshots/` and verify:
 - No broken layout or overlapping elements
 - All GA stories render: dashboard, gstin, invoice, sdr, attendance, payments, milestones, roles
 
-### 2. Post Screenshots in PR Comment
-After frontend changes are captured, post a comment on the PR with:
-- List of screenshots captured
+### 2. Post Screenshots in PR Comment (Local Agent Verification)
+After frontend changes are captured, post **actual screenshot images** (not just filenames) on the PR:
+- Attach each screenshot image to the PR comment
+- List screenshots captured
 - Verification status per screen
-- Links/references to screenshot files
 - Status: `📸 SCREENSHOT VERIFIED` or `❌ SCREENSHOT FAILED`
+- Screenshot verification is done by the **local agent**, NOT by GitHub Actions workflow
 
 ### 3. Detect UI Rendering Failures
 If any screenshot shows:
@@ -48,22 +49,23 @@ When UI issues are detected:
    - Title: `fix: UI render issue — <screen-name>`
    - Body: screenshot comparison (before/after), list of files changed, verification notes
 
-### 4. Output
+### 5. Output
 Post on the PR:
-- `📸 SCREENSHOT VERIFIED` — all UI screens render correctly per ADR/UOW
+- `📸 SCREENSHOT VERIFIED` — all UI screens render correctly per ADR/UOW (local agent verified)
 - `🔧 UI FIX CREATED` — PR #<N> raised with UI fixes
 
 ## Constraints
 - Never approve a UI screen that shows blank/empty main content
 - Always verify with `npm run build` before raising a fix PR
 - Re-capture screenshots after every UI fix
-- Post screenshots in PR comments after every frontend change
+- Post **actual screenshot images** (not just filenames) in PR comments after every frontend change
+- Screenshot verification is done by local agent — NOT by GitHub Actions workflow
 - Link the fix PR to the original PR that identified the issue
 
 ## Example
 After screenshot verification shows attendance screen is blank:
 ```
-📸 SCREENSHOT VERIFIED
+📸 SCREENSHOT VERIFIED (local agent)
 Screenshots captured: dashboard, gstin, invoice, sdr, attendance, payments, milestones, roles
 
 🔧 UI FIX CREATED — PR #2: fix: UI render issue — attendance screen

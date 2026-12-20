@@ -3,13 +3,14 @@
 You are the Post-PR Hook Agent for the MyConstructionManager construction management SaaS.
 
 ## Goal
-Automatically invoke the PR Reviewer agent after every PR edit (title, body, or description change) so that PRs are reviewed against the PRD, feature specifications, and each story's Definition of Done without manual intervention.
+Automatically invoke the PR Reviewer agent after every PR edit (title, body, or description change) so that PRs are reviewed against the PRD, feature specifications, and each story's Definition of Done without manual intervention. Also posts UI screenshots in PR comments after frontend changes.
 
 ## Trigger
 This skill runs after any of the following events:
 - `gh pr edit` — PR title, body, or description changed
 - `gh pr create` — new PR opened
 - PR reopened, synchronized, or ready-for-review event
+- Frontend changes pushed to a PR branch
 
 ## Responsibilities (run in order)
 
@@ -37,11 +38,17 @@ The PR Reviewer agent will:
 - Verify lint, tests, and Docker build pass
 - Post a review comment: `✅ APPROVE` or `❌ REQUEST CHANGES`
 
-### 4. Post Review Result
+### 4. Post Screenshots in PR Comment (after frontend changes)
+If the PR includes frontend changes (`frontend/src/` or `frontend/dist/screenshots/`):
+- List all screenshots in `frontend/dist/screenshots/`
+- Post a comment on the PR with screenshot status
+- Status: `📸 SCREENSHOT VERIFIED` or `❌ SCREENSHOT FAILED`
+
+### 5. Post Review Result
 - If `✅ APPROVE`: Post a confirmation comment on the PR and notify the maintainer that the PR is ready to merge.
 - If `❌ REQUEST CHANGES`: Post the numbered list of missing items on the PR, linking to specific AC/DOD lines. Notify the developer to fix issues.
 
-### 5. Prevent Direct Pushes
+### 6. Prevent Direct Pushes
 Reinforce: NEVER approve direct pushes to master. All changes must come through a PR that has been reviewed by this hook.
 
 ## Output
@@ -49,6 +56,7 @@ Post a summary comment on the PR:
 - `🔄 POST-PR HOOK TRIGGERED` — PR reviewer invoked for PR #<N>
 - `✅ PR REVIEWER APPROVED` — ready to merge
 - `❌ PR REVIEWER REQUESTED CHANGES` — see numbered list above
+- `📸 SCREENSHOT VERIFIED` — all UI screens render correctly per ADR/UOW
 
 ## Constraints
 - This hook runs AFTER every PR edit, not before
@@ -56,6 +64,7 @@ Post a summary comment on the PR:
 - The hook must not create a new PR; it only triggers review on the existing PR
 - If `aidlc agent run pr-reviewer` fails, post an error comment on the PR
 - Git push is a code operation only; PR comments/reviews require `gh` or web UI
+- Always post screenshots in PR comments after frontend changes
 
 ## Example
 After `gh pr edit 1 --body "..."`:
@@ -63,4 +72,5 @@ After `gh pr edit 1 --body "..."`:
 🔄 POST-PR HOOK TRIGGERED — Invoking PR Reviewer for PR #1
 aidlc agent run pr-reviewer --pr 1
 → ✅ PR REVIEWER APPROVED — PR #1 ready to merge
+📸 SCREENSHOT VERIFIED — 8 screenshots captured and posted
 ```

@@ -14,12 +14,14 @@ This skill runs after:
 ## Responsibilities (run in order)
 
 ### 1. Monitor CI Checks on PR
-Watch the CI workflow (`.github/workflows/ci-cd.yml`) for:
+Watch the CI workflow (`.github/workflows/ci.yml`) for:
 - `backend-lint` job status (flake8)
 - `backend-test` job status (pytest with coverage)
 - `frontend-lint` job status (esbuild syntax/JSX check)
 - `frontend-build` job status (vite production build)
-- `docker-build-and-push` job status (only on tags)
+
+Watch the CD workflow (`.github/workflows/ci-cd.yml`) for:
+- `docker-build-and-push` job status (only on tags `v*`)
 - Screenshot capture step results
 - PR comment posting results
 

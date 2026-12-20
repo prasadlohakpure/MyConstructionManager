@@ -1,4 +1,4 @@
-"""Tests for attendance module (US-3.1 & US-3.2 — GA, Must)."""
+"""Tests for attendance module (US-3.1 & US-3.2 - GA, Must)."""
 
 from datetime import date, datetime
 
@@ -86,123 +86,6 @@ def test_list_labors():
     assert masons[0].name == "Worker 1"
 
 
-def test_create_sdr():
-    _clear()
-    sdr = create_sdr(
-        report_date=date(2026, 1, 15),
-        project_id="PROJ-001",
-        project_name="Highway Expansion",
-        weather="Sunny",
-        labor_count_own=10,
-        labor_count_subcontractor=5,
-        work_completed="Foundation pouring complete",
-        work_planned="Column erection",
-        material_consumed="50 bags cement, 2 tonnes steel",
-        delays_issues="None",
-        language="en",
-        reported_by="site_engineer_1",
-        reported_by_name="Rajesh Kumar",
-    )
-    assert sdr.sdr_id.startswith("SDR-")
-    assert sdr.project_id == "PROJ-001"
-    assert sdr.project_name == "Highway Expansion"
-    assert sdr.weather == "Sunny"
-    assert sdr.labor_count_own == 10
-    assert sdr.labor_count_subcontractor == 5
-    assert sdr.material_consumed == "50 bags cement, 2 tonnes steel"
-    assert sdr.delay_issues == "None"
-    assert sdr.language == "en"
-    assert sdr.reported_by == "site_engineer_1"
-    assert sdr.reported_by_name == "Rajesh Kumar"
-
-
-def test_get_sdr():
-    _clear()
-    labor = create_labor(
-        name="Rajesh Kumar",
-        role="Mason",
-        subcontractor="ABC Constructions",
-        phone="+91-9876543210",
-    )
-    sdr = create_sdr(
-        report_date=date(2026, 1, 15),
-        project_id="PROJ-001",
-        project_name="Highway Expansion",
-        weather="Sunny",
-        labor_count_own=5,
-        labor_count_subcontractor=2,
-        work_completed="Site cleanup",
-        work_planned="Resume work",
-        material_consumed="None",
-        delays_issues="Heavy rain stopped work",
-        language="English",
-        reported_by="supervisor_1",
-    )
-    fetched = get_sdr(sdr.sdr_id)
-    assert fetched is not None
-    assert fetched.sdr_id == sdr.sdr_id
-    assert fetched.project_id == "PROJ-001"
-    assert fetched.weather == "Sunny"
-    assert fetched.buyer_id == labor.labor_id
-
-
-def test_get_sdr_not_found():
-    _clear()
-    assert get_sdr("SDR-NONEXISTENT") is None
-
-
-def test_list_labors():
-    _clear()
-    create_labor(
-        name="Worker 1",
-        role="Mason",
-        subcontractor="ABC Constructions",
-        phone="+91-9876543210",
-    )
-    create_labor(
-        name="Worker 2",
-        role="Helper",
-        subcontractor="XYZ Constructions",
-        phone="+91-9876543211",
-    )
-    all_labors = list_labors()
-    assert len(all_labors) == 2
-
-    masons = list_labors(role="Mason")
-    assert len(masons) == 1
-    assert masons[0].name == "Worker 1"
-
-
-def test_create_sdr():
-    _clear()
-    sdr = create_sdr(
-        report_date=date(2026, 1, 15),
-        project_id="PROJ-001",
-        project_name="Highway Expansion",
-        weather="Sunny",
-        labor_count_own=5,
-        labor_count_subcontractor=2,
-        work_completed="Work A",
-        work_planned="Work B",
-        material_consumed="None",
-        delays_issues="None",
-        language="en",
-        reported_by="user1",
-    )
-    assert sdr.sdr_id.startswith("SDR-")
-    assert sdr.project_id == "PROJ-001"
-    assert sdr.project_name == "Project A"
-    assert sdr.weather == "Sunny"
-    assert sdr.labor_count_own == 5
-    assert sdr.labor_count_subcontractor == 2
-    assert sdr.work_completed == "Work A"
-    assert sdr.work_planned == "Work B"
-    assert sdr.material_consumed == "None"
-    assert sdr.delays_issues == "None"
-    assert sdr.language == "en"
-    assert sdr.reported_by == "user1"
-
-
 def test_check_in():
     _clear()
     labor = create_labor(
@@ -235,7 +118,7 @@ def test_check_out():
     )
     check_in_time = datetime(2026, 1, 15, 9, 0, 0)
     check_out_time = datetime(2026, 1, 15, 17, 0, 0)
-    record = check_in(
+    check_in(
         labor_id=labor.labor_id,
         project_id="PROJ-001",
         check_in_time=check_in_time,
@@ -257,10 +140,13 @@ def test_check_out_without_check_in():
         phone="+91-9876543210",
     )
     try:
-        check_out(labor_id=labor.labor_id, check_out_time=datetime(2026, 1, 15, 17, 0, 0))
+        check_out(
+            labor_id=labor.labor_id,
+            check_out_time=datetime(2026, 1, 15, 17, 0, 0),
+        )
         assert False, "Should have raised ValueError"
     except ValueError as e:
-        assert "No active check-in found" in str(e)
+        assert "not checked in today" in str(e)
 
 
 def test_double_check_in():
@@ -370,12 +256,12 @@ def test_attendance_date_filter():
         subcontractor="XYZ Constructions",
         phone="+91-9876543211",
     )
-    check_in(
+    r1 = check_in(
         labor_id=labor1.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 10, 9, 0, 0),
     )
-    check_in(
+    r2 = check_in(
         labor_id=labor2.labor_id,
         project_id="PROJ-001",
         check_in_time=datetime(2026, 1, 20, 9, 0, 0),

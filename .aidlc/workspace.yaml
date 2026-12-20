@@ -1,6 +1,17 @@
 version: "1.0"
 name: "MyConstructionManager SaaS"
 
+models:
+  - id: claude-sonnet-4-5
+    provider: anthropic
+    description: "Default model used by aidlc CLI via Claude Code"
+  - id: gemini-helium
+    provider: google-antigravity
+    description: "Gemini Helium (Antigravity)"
+  - id: nvidia/nemotron-3.5-super-vl-120b-a12b
+    provider: nvidia
+    description: "NVIDIA Nemotron 3.5 Super VL 120B (from Claude Code error log)"
+
 skills:
   - id: market-researcher
     path: .aidlc/skills/market-researcher.md

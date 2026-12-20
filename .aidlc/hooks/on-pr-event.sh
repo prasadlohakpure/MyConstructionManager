@@ -99,6 +99,7 @@ run_check() {
 run_check "backend-lint (flake8)" "cd \"$REPO_ROOT/backend\" && flake8 ."
 run_check "backend-test (pytest)" "cd \"$REPO_ROOT/backend\" && pytest"
 run_check "frontend-lint (esbuild)" "cd \"$REPO_ROOT/frontend\" && npx esbuild src/main.jsx src/App.jsx src/*.jsx src/components/*.tsx src/lib/*.ts --bundle=false --outdir=/tmp/frontend-lint --loader:.js=jsx --loader:.jsx=jsx --loader:.ts=ts --loader:.tsx=tsx --format=esm >/dev/null"
+run_check "frontend-imports (ui check)" "cd \"$REPO_ROOT/frontend\" && node scripts/check-ui-imports.mjs"
 run_check "frontend-build (vite)" "cd \"$REPO_ROOT/frontend\" && npm run build >/dev/null"
 
 # 2. Watch remote CI status until checks finish (no LLM)

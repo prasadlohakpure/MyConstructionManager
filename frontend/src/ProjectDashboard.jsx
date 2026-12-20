@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui";
 import { Separator } from "@/components/ui";
 import { Input } from "@/components/ui";
 import { Label } from "@/components/ui";
+import { Select } from "@/components/ui";
 
 export default function ProjectDashboard() {
   const [dashboardData, setDashboardData] = useState({
@@ -40,7 +41,7 @@ export default function ProjectDashboard() {
         </div>
         <div className="flex items-center gap-2">
           <Label htmlFor="project-filter">Filter by Project:</Label>
-          <Select id="project-filter" value={selectedProject} onValueChange={setSelectedProject}>
+          <Select id="project-filter" value={selectedProject} onChange={(e) => setSelectedProject(e.target.value)}>
             <option value="">All Projects</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>

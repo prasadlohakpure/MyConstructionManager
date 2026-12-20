@@ -123,7 +123,7 @@ export default function SDRForm() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="weather">{t("weather")}</Label>
-            <Select id="weather" value={formData.weather} onValueChange={(e) => setFormData({ ...formData, weather: e.target.value })}>
+            <Select id="weather" value={formData.weather} onChange={(e) => setFormData({ ...formData, weather: e.target.value })}>
               <option value="Sunny">Sunny</option>
               <option value="Rainy">Rainy</option>
               <option value="Cloudy">Cloudy</option>

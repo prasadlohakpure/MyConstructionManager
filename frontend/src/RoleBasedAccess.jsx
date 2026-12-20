@@ -117,7 +117,7 @@ export default function RoleBasedAccess() {
                 <td className="px-4 py-3 text-center">
                   <Select
                     value={user.role}
-                    onValueChange={(e) => updateUserRole(user.id, e.target.value)}
+                    onChange={(e) => updateUserRole(user.id, e.target.value)}
                     className="w-full"
                   >
                     {roles.map((role) => (
@@ -172,7 +172,7 @@ export default function RoleBasedAccess() {
                 <Select
                   id="edit-role"
                   value={editData.role}
-                  onValueChange={(e) => setEditData({ ...editData, role: e.target.value })}
+                  onChange={(e) => setEditData({ ...editData, role: e.target.value })}
                 >
                   {roles.map((role) => (
                     <option key={role} value={role}>
@@ -187,7 +187,7 @@ export default function RoleBasedAccess() {
                   id="edit-projects"
                   multiple
                   value={editData.projects || []}
-                  onValueChange={(e) =>
+                  onChange={(e) =>
                     setEditData({
                       ...editData,
                       projects: Array.from(e.target.selectedOptions, (opt) => opt.value),

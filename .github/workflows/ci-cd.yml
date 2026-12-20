@@ -1,8 +1,9 @@
-name: CI/CD - UI Validation & Build
+name: CI/CD - Build, Test & Deploy
 
 on:
   push:
     branches: [master]
+    tags: ["v*"]
   pull_request:
     branches: [master]
     types: [opened, synchronize, reopened]
@@ -12,10 +13,27 @@ env:
   IMAGE_NAME: prasoldo-hakpure/myconstructionmanager_oss
 
 jobs:
-  ui-validation:
+  lint-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          pip install pytest flake8 pytest-cov
+
+      - name: Run flake8 lint
+        run: cd backend && flake8 .
+
+      - name: Run backend tests
+        run: cd backend && pytest --cov=.
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -36,8 +54,71 @@ jobs:
       - name: Capture UI screenshots
         run: cd frontend && node scripts/capture-screenshots.cjs
 
-      - name: Post screenshots to local agent
-        run: |
-          echo "Screenshots captured:"
-          ls frontend/dist/screenshots/
-          echo "UI validation complete"
+      - name: Post screenshots to PR comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const screenshotsDir = path.join(process.env.GITHUB_WORKSPACE, 'frontend/dist/screenshots');
+            const files = fs.readdirSync(screenshotsDir).filter(f => f.endsWith('.png'));
+
+            if (files.length === 0) {
+              core.setFailed('No screenshots found');
+              return;
+            }
+
+            let body = '## 📸 UI Screenshots Captured\n\n';
+            body += 'Frontend build succeeded. Screenshots captured for all UI screens:\n\n';
+            for (const file of files) {
+              body += `- ${file}\n`;
+            }
+            body += `\n---\n*UI validation complete on PR #${context.issue.number}*\n`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+  docker-build-and-push:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Print image digest
+        run: echo "Image: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}"

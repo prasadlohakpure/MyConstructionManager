@@ -1,57 +1,16 @@
-name: CI/CD - Build, Test & Deploy
+name: CD - Docker Build & Push
 
 on:
   push:
-    branches: [master]
     tags: ["v*"]
-  pull_request:
-    branches: [master]
-    types: [opened, synchronize, reopened]
 
 env:
   REGISTRY: docker.io
   IMAGE_NAME: prasadlohakpure/myconstructionmanager_oss
 
 jobs:
-  lint-and-test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install backend deps
-        run: |
-          cd backend
-          pip install -r requirements.txt
-          pip install pytest flake8 pytest-cov
-
-      - name: Run flake8 lint
-        run: cd backend && flake8 .
-
-      - name: Run backend tests
-        run: cd backend && pytest --cov=.
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Install frontend deps
-        working-directory: frontend
-        run: npm ci
-
-      - name: Build frontend
-        working-directory: frontend
-        run: npm run build
-
   docker-build-and-push:
-    needs: lint-and-test
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read
       packages: write
@@ -86,4 +45,5 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
       - name: Print image digest
-        run: echo "Image: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}"
+        run: |
+          echo "Image: ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}"

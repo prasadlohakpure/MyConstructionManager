@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Versioned Git pre-push hook (Option 2).
+# Runs post-PR agents shortly after push completes so the pushed commit is visible on GitHub.
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+BRANCH="$(git branch --show-current)"
+
+if [[ -z "$BRANCH" || "$BRANCH" == "master" || "$BRANCH" == "main" ]]; then
+  exit 0
+fi
+
+LOG_DIR="$REPO_ROOT/.aidlc/runs"
+mkdir -p "$LOG_DIR"
+
+(
+  sleep 3
+  "$REPO_ROOT/.aidlc/hooks/on-pr-event.sh" --event push
+) >> "$LOG_DIR/post-pr-hook.log" 2>&1 &
+
+echo "[pre-push] Queued local post-PR agents for branch '$BRANCH' (log: .aidlc/runs/post-pr-hook.log)"

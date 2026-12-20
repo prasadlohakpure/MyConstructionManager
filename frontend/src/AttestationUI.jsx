@@ -66,7 +66,7 @@ export default function AttestationUI({
 
   return (
     <div style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif' }}>
-      <h2>Supervisor OTP/PIN Attestation</h1>
+      <h2>Supervisor OTP/PIN Attestation</h2>
       <p>US-3.2 - Supervisor OTP/PIN Attestation (GA, Must)</p>
 
       {attested ? (

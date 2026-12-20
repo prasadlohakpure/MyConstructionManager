@@ -1,138 +1,135 @@
-// ============================================================================
-// MyConstructionManager - Project Dashboard UI (US-8.1 - GA, Must)
-// ============================================================================
-// PLACEHOLDERS TO REPLACE:
-// - [API_ENDPOINT] - Replace with actual API base URL
-// - [DASHBOARD_DATA_API] - Replace with dashboard data endpoint
-// - [REFRESH_INTERVAL] - Set auto-refresh interval for real-time data
-// ============================================================================
-
-import React, { useState, useEffect } from 'react';
+import React, { useState } from "react";
+import { Button } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { CardContent } from "@/components/ui";
+import { CardHeader } from "@/components/ui";
+import { CardTitle } from "@/components/ui";
+import { Badge } from "@/components/ui";
+import { Separator } from "@/components/ui";
+import { Input } from "@/components/ui";
+import { Label } from "@/components/ui";
 
 export default function ProjectDashboard() {
   const [dashboardData, setDashboardData] = useState({
-    activeSdrs: 0,
-    pendingInvoices: 0,
-    overduePayments: 0,
-    retentionHeld: 0,
-    upcomingMilestones: 0,
-    recentAttendance: 0,
+    activeSdrs: 5,
+    pendingInvoices: 3,
+    overduePayments: 2,
+    retentionHeld: 250000,
+    upcomingMilestones: 4,
+    recentAttendance: 45,
   });
 
-  const [selectedProject, setSelectedProject] = useState('');
+  const [selectedProject, setSelectedProject] = useState("");
 
-  const [projects, setProjects] = useState([
-    { id: 'PROJ-001', name: 'Highway Expansion', status: 'Active', progress: 65 },
-    { id: 'PROJ-002', name: 'Bridge Construction', status: 'Active', progress: 45 },
-    { id: 'PROJ-003', name: 'Residential Complex', status: 'Planning', progress: 20 },
-  ]);
-
-  const [refreshInterval, setRefreshInterval] = useState(30000); // 30 seconds
-
-  useEffect(() => {
-    // TODO: Call GET /api/v1/sdr/dashboard API endpoint
-    // const response = await fetch('[API_ENDPOINT]/api/v1/sdr/dashboard');
-    // const data = await response.json();
-    // setDashboardData(data);
-
-    // PLACEHOLDER - Simulated data
-    setDashboardData({
-      activeSdrs: 5,
-      pendingInvoices: 3,
-      overduePayments: 2,
-      retentionHeld: 250000,
-      upcomingMilestones: 4,
-      recentAttendance: 45,
-    });
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      // TODO: Auto-refresh dashboard data
-      console.log('Auto-refreshing dashboard...');
-    }, refreshInterval);
-    return () => clearInterval(interval);
-  }, [refreshInterval]);
+  const projects = [
+    { id: "PROJ-001", name: "Highway Expansion", status: "Active", progress: 65 },
+    { id: "PROJ-002", name: "Bridge Construction", status: "Active", progress: 45 },
+    { id: "PROJ-003", name: "Residential Complex", status: "Planning", progress: 20 },
+  ];
 
   return (
-    <div style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif' }}>
-      <h1>Project Dashboard</h1>
-      <p>US-8.1 - Project Dashboard (GA, Must)</p>
-
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
-        <label>Filter by Project:</label>
-        <select
-          value={selectedProject}
-          onChange={(e) => setSelectedProject(e.target.value)}
-        >
-          <option value="">All Projects</option>
-          {projects.map(p => (
-            <option key={p.id} value={p.id}>{p.name}</option>
-          ))}
-        </select>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        <div style={{ padding: '1rem', background: '#e7f3fe', borderRadius: '4px' }}>
-          <h3 style={{ margin: 0, color: '#004085' }}>{dashboardData.activeSdrs}</h3>
-          <p style={{ margin: 0, color: '#004085' }}>Active SDRs (Last 7 Days)</p>
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight">
+            Project Dashboard
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            US-8.1 — Project Dashboard (GA, Must)
+          </p>
         </div>
-        <div style={{ padding: '1rem', background: '#fff3cd', borderRadius: '4px' }}>
-          <h3 style={{ margin: 0, color: '#856404' }}>{dashboardData.pendingInvoices}</h3>
-          <p style={{ margin: 0, color: '#856404' }}>Pending Invoices</p>
-        </div>
-        <div style={{ padding: '1rem', background: '#f8d7da', borderRadius: '4px' }}>
-          <h3 style={{ margin: 0, color: '#721c24' }}>{dashboardData.overduePayments}</h3>
-          <p style={{ margin: 0, color: '#721c24' }}>Overdue Payments</p>
-        </div>
-        <div style={{ padding: '1rem', background: '#d4edda', borderRadius: '4px' }}>
-          <h3 style={{ margin: 0, color: '#155724' }}>{dashboardData.retentionHeld.toLocaleString()}</h3>
-          <p style={{ margin: 0, color: '#155724' }}>Retention Held (₹)</p>
-        </div>
-        <div style={{ padding: '1rem', background: '#e2e3e5', borderRadius: '4px' }}>
-          <h3 style={{ margin: 0, color: '#383d41' }}>{dashboardData.upcomingMilestones}</h3>
-          <p style={{ margin: 0, color: '#383d41' }}>Upcoming Milestones</p>
-        </div>
-        <div style={{ padding: '1rem', background: '#d1ecf1', borderRadius: '4px' }}>
-          <h3 style={{ margin: 0, color: '#0c5460' }}>{dashboardData.recentAttendance}</h3>
-          <p style={{ margin: 0, color: '#0c5460' }}>Recent Attendance</p>
-        </div>
-      </div>
-
-      <div style={{ marginTop: '2rem' }}>
-        <h3>Project List</h3>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: '#f8f9fa' }}>
-              <th style={{ padding: '8px', textAlign: 'left' }}>Project Name</th>
-              <th style={{ padding: '8px', textAlign: 'center' }}>Progress</th>
-              <th style={{ padding: '8px', textAlign: 'center' }}>Status</th>
-            </tr>
-          </thead>
-          <tbody>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="project-filter">Filter by Project:</Label>
+          <Select id="project-filter" value={selectedProject} onValueChange={setSelectedProject}>
+            <option value="">All Projects</option>
             {projects.map((p) => (
-              <tr key={p.id} style={{ borderBottom: '1px solid #dee2e6' }}>
-                <td style={{ padding: '8px' }}>{p.name}</td>
-                <td style={{ padding: '8px', textAlign: 'center' }}>
-                  <div style={{ width: '100%', background: '#e9ecef', borderRadius: '4px', height: '20px' }}>
-                    <div style={{ width: `${p.progress}%`, background: '#28a745', height: '20px', borderRadius: '4px' }} />
-                  </div>
-                </td>
-                <td style={{ padding: '8px', textAlign: 'center' }}>
-                  <span style={{
-                    padding: '4px 8px',
-                    borderRadius: '4px',
-                    fontSize: '12px',
-                    color: p.status === 'Active' ? '#155724' : '#721c24',
-                    backgroundColor: p.status === 'Active' ? '#d4edda' : '#f8d7da'
-                  }}>
-                    {p.status}
-                  </span>
-                </td>
-              </tr>
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
             ))}
-          </tbody>
-        </table>
+          </Select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        {[
+          { label: "Active SDRs (Last 7 Days)", value: dashboardData.activeSdrs, color: "bg-blue-50 text-blue-700 border-blue-200" },
+          { label: "Pending Invoices", value: dashboardData.pendingInvoices, color: "bg-amber-50 text-amber-700 border-amber-200" },
+          { label: "Overdue Payments", value: dashboardData.overduePayments, color: "bg-red-50 text-red-700 border-red-200" },
+          { label: "Retention Held (₹)", value: dashboardData.retentionHeld.toLocaleString(), color: "bg-green-50 text-green-700 border-green-200" },
+          { label: "Upcoming Milestones", value: dashboardData.upcomingMilestones, color: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+          { label: "Recent Attendance", value: dashboardData.recentAttendance, color: "bg-cyan-50 text-cyan-700 border-cyan-200" },
+        ].map((card) => (
+          <Card key={card.label} className={card.color + " border"}>
+            <CardHeader>
+              <CardTitle className="text-lg font-bold">{card.value}</CardTitle>
+              <p className="text-xs">{card.label}</p>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg font-bold">Project List</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/50 text-sm font-medium">
+                      <th className="px-4 py-3">Project Name</th>
+                      <th className="px-4 py-3 text-center">Progress</th>
+                      <th className="px-4 py-3 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projects.map((p) => (
+                      <tr key={p.id} className="border-b hover:bg-muted/30">
+                        <td className="px-4 py-3">{p.name}</td>
+                        <td className="px-4 py-3 text-center">
+                          <div className="h-2 w-full rounded-full bg-border">
+                            <div className={`h-full rounded-full bg-primary ${p.progress < 50 ? "bg-amber-500" : p.progress < 75 ? "bg-blue-500" : "bg-green-500"}`} style={{ width: `${p.progress}%` }} />
+                          </div>
+                          <span className="text-xs">{p.progress}%</span>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <Badge variant={p.status === "Active" ? "success" : "warning"}>
+                            {p.status}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg font-bold">Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button variant="default" className="w-full justify-start">
+                Create SDR
+              </Button>
+              <Button variant="outline" className="w-full justify-start">
+                Create Invoice
+              </Button>
+              <Button variant="outline" className="w-full justify-start">
+                Check Attendance
+              </Button>
+              <Button variant="outline" className="w-full justify-start">
+                Mark Payment
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

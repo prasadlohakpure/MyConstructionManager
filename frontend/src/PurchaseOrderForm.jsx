@@ -33,7 +33,7 @@ export default function PurchaseOrderForm() {
     return { subtotal, tax, total: subtotal + tax };
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitting(true);
     // TODO: Call POST /api/v1/purchase-orders API endpoint

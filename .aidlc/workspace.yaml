@@ -1,6 +1,17 @@
 version: "1.0"
 name: "MyConstructionManager SaaS"
 
+models:
+  - id: claude-sonnet-4-5
+    provider: anthropic
+    description: "Default model used by aidlc CLI via Claude Code"
+  - id: gemini-helium
+    provider: google-antigravity
+    description: "Gemini Helium (Antigravity)"
+  - id: nvidia/nemotron-3.5-super-vl-120b-a12b
+    provider: nvidia
+    description: "NVIDIA Nemotron 3.5 Super VL 120B (from Claude Code error log)"
+
 skills:
   - id: market-researcher
     path: .aidlc/skills/market-researcher.md
@@ -28,6 +39,8 @@ skills:
     path: .aidlc/skills/post-pr-hook.md
   - id: ui-screenshot-verification
     path: .aidlc/skills/ui-screenshot-verification.md
+  - id: ci-monitor
+    path: .aidlc/skills/ci-monitor.md
 
 agents:
   - id: market-researcher
@@ -96,6 +109,24 @@ agents:
     model: claude-sonnet-4-5
     capabilities: [files, github]
     description: "Manages release versioning, git tagging, and CI/CD monitoring"
+  - id: post-pr-hook
+    name: "Post-PR Hook"
+    skills: [post-pr-hook]
+    model: claude-sonnet-4-5
+    capabilities: [files, github]
+    description: "Invokes PR Reviewer after every PR edit; posts screenshots in PR comments (local agent)"
+  - id: ui-screenshot-verification
+    name: "UI Screenshot Verification"
+    skills: [ui-screenshot-verification]
+    model: claude-sonnet-4-5
+    capabilities: [files, github]
+    description: "Verifies UI screenshots against ADR/UOW; posts screenshot images in PR comments (local agent)"
+  - id: ci-monitor
+    name: "CI Monitor"
+    skills: [ci-monitor]
+    model: claude-sonnet-4-5
+    capabilities: [files, github]
+    description: "Monitors CI checks on PRs, posts results, triggers review after CI passes"
 
 pipelines:
   - id: spec-pipeline

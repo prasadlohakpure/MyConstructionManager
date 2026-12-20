@@ -87,7 +87,7 @@ run_agent() {
   aidlc agent run "$agent_id" \
     --message "$message" \
     --context "$CONTEXT" \
-    "${EXTRA_FLAGS[@]}"
+    ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
 }
 
 echo "[post-pr-hook] Triggered at $(date -u +%Y-%m-%dT%H:%M:%SZ) — PR #$PR_NUMBER ($BRANCH), event=$EVENT, frontend_changed=$FRONTEND_CHANGED"

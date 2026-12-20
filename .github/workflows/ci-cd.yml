@@ -10,10 +10,10 @@ on:
 
 env:
   REGISTRY: docker.io
-  IMAGE_NAME: prasoldo-hakpure/myconstructionmanager_oss
+  IMAGE_NAME: prasadlohakpure/myconstructionmanager_oss
 
 jobs:
-  lint-check:
+  backend-lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       - name: Run flake8 lint
         run: cd backend && flake8 .
 
-  unit-test:
+  backend-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +51,29 @@ jobs:
       - name: Run backend tests
         run: cd backend && pytest --cov=.
 
+  frontend-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend syntax and JSX lint check
+        working-directory: frontend
+        run: npx esbuild src/main.jsx src/App.jsx src/*.jsx src/components/*.tsx src/lib/*.ts --bundle=false --outdir=/tmp/frontend-lint --loader:.js=jsx --loader:.jsx=jsx --loader:.ts=ts --loader:.tsx=tsx --format=esm
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -65,7 +88,7 @@ jobs:
         run: npm run build
 
   docker-build-and-push:
-    needs: [lint-check, unit-test]
+    needs: [backend-lint, backend-test, frontend-lint, frontend-build]
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:

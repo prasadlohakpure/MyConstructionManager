@@ -28,6 +28,8 @@ skills:
     path: .aidlc/skills/post-pr-hook.md
   - id: ui-screenshot-verification
     path: .aidlc/skills/ui-screenshot-verification.md
+  - id: ci-monitor
+    path: .aidlc/skills/ci-monitor.md
 
 agents:
   - id: market-researcher

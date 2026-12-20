@@ -46,7 +46,7 @@
 - **Workflow**: `.github/workflows/ci-cd.yml`
 - **lint-and-test job**: Runs flake8 + pytest + frontend build on every push/PR to master
 - **docker-build-and-push job**: Runs only on tags (`v*`)
-- **Current CI result**: FAILED on PR #1 merge (https://github.com/prasoldo-hakpure/MyConstructionManager/actions/runs/50604900744)
+- **Current CI result**: FAILED on PR #1 merge (https://github.com/prasadlohakpure/MyConstructionManager/actions/runs/50604900744)
 - **Local verification**: flake8 clean, 46/47 tests pass, frontend build succeeds, Docker build succeeds
 
 ## Screenshots Captured

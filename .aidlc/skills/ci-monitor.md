@@ -15,7 +15,10 @@ This skill runs after:
 
 ### 1. Monitor CI Checks on PR
 Watch the CI workflow (`.github/workflows/ci-cd.yml`) for:
-- `lint-and-test` job status (flake8, pytest, frontend build)
+- `backend-lint` job status (flake8)
+- `backend-test` job status (pytest with coverage)
+- `frontend-lint` job status (esbuild syntax/JSX check)
+- `frontend-build` job status (vite production build)
 - `docker-build-and-push` job status (only on tags)
 - Screenshot capture step results
 - PR comment posting results

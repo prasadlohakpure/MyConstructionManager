@@ -48,41 +48,6 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-      - name: Install Playwright
-        run: npx playwright install chromium
-
-      - name: Capture UI screenshots
-        run: cd frontend && node scripts/capture-screenshots.cjs
-
-      - name: Post screenshots to PR comment
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const path = require('path');
-            const screenshotsDir = path.join(process.env.GITHUB_WORKSPACE, 'frontend/dist/screenshots');
-            const files = fs.readdirSync(screenshotsDir).filter(f => f.endsWith('.png'));
-
-            if (files.length === 0) {
-              core.setFailed('No screenshots found');
-              return;
-            }
-
-            let body = '## 📸 UI Screenshots Captured\n\n';
-            body += 'Frontend build succeeded. Screenshots captured for all UI screens:\n\n';
-            for (const file of files) {
-              body += `- ${file}\n`;
-            }
-            body += `\n---\n*UI validation complete on PR #${context.issue.number}*\n`;
-
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: body
-            });
-
   docker-build-and-push:
     needs: lint-and-test
     runs-on: ubuntu-latest

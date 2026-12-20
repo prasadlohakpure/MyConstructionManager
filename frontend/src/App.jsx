@@ -11,7 +11,7 @@ import GSTINValidator from "./GSTINValidator";
 import SDRForm from "./SDRForm";
 import CrewAttendance from "./CrewAttendance";
 import MilestoneBilling from "./MilestoneBilling";
-import UPIPayments from "./UPIPayments";
+import UPIPayments from "./UpiPayments";
 import ProjectDashboard from "./ProjectDashboard";
 import RoleBasedAccess from "./RoleBasedAccess";
 

@@ -101,14 +101,17 @@ run_check "backend-test (pytest)" "cd \"$REPO_ROOT/backend\" && pytest"
 run_check "frontend-lint (esbuild)" "cd \"$REPO_ROOT/frontend\" && npx esbuild src/main.jsx src/App.jsx src/*.jsx src/components/*.tsx src/lib/*.ts --bundle=false --outdir=/tmp/frontend-lint --loader:.js=jsx --loader:.jsx=jsx --loader:.ts=ts --loader:.tsx=tsx --format=esm >/dev/null"
 run_check "frontend-build (vite)" "cd \"$REPO_ROOT/frontend\" && npm run build >/dev/null"
 
-# 2. Check remote CI status (no LLM)
+# 2. Watch remote CI status until checks finish (no LLM)
 CI_SUMMARY="Skipped (no open PR or gh unavailable)"
 if [[ -n "$PR_NUMBER" ]] && command -v gh >/dev/null 2>&1; then
-  CI_OUT="$(gh pr checks "$PR_NUMBER" 2>&1 || true)"
-  if [[ -n "$CI_OUT" ]]; then
+  echo "[post-pr-hook] Waiting for GitHub CI checks on PR #$PR_NUMBER..."
+  if CI_OUT="$(gh pr checks "$PR_NUMBER" --watch --interval 10 2>&1)"; then
     CI_SUMMARY="$CI_OUT"
+    REPORT_LINES="${REPORT_LINES}| remote-ci (gh pr checks) | ✅ PASSED |"$'\n'
   else
-    CI_SUMMARY="No checks reported yet"
+    CI_SUMMARY="${CI_OUT:-No checks reported yet}"
+    REPORT_LINES="${REPORT_LINES}| remote-ci (gh pr checks) | ❌ FAILED |"$'\n'
+    FAILURES=$((FAILURES + 1))
   fi
 fi
 

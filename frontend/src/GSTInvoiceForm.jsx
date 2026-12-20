@@ -189,7 +189,7 @@ export default function GSTInvoiceForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="company-state-code">Company State Code</Label>
-            <Select id="company-state-code" value={formData.companyStateCode} onValueChange={(value) => setFormData({ ...formData, companyStateCode: value })}>
+            <Select id="company-state-code" value={formData.companyStateCode} onChange={(e) => setFormData({ ...formData, companyStateCode: e.target.value })}>
               {GST_STATE_CODES.map((s) => (
                 <option key={s.code} value={s.code}>
                   {s.code} - {s.name}
@@ -199,7 +199,7 @@ export default function GSTInvoiceForm() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="place-of-supply">Place of Supply State (optional)</Label>
-            <Select id="place-of-supply" value={formData.placeOfSupplyStateCode || ""} onValueChange={(value) => setFormData({ ...formData, placeOfSupplyStateCode: value || undefined })}>
+            <Select id="place-of-supply" value={formData.placeOfSupplyStateCode || ""} onChange={(e) => setFormData({ ...formData, placeOfSupplyStateCode: e.target.value || undefined })}>
               <option value="">Same as company state</option>
               {GST_STATE_CODES.map((s) => (
                 <option key={s.code} value={s.code}>
@@ -280,7 +280,7 @@ export default function GSTInvoiceForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="gst-rate">GST Rate (%)</Label>
-            <Select id="gst-rate" value={formData.gstRatePercent} onValueChange={(value) => setFormData({ ...formData, gstRatePercent: parseFloat(value) })}>
+            <Select id="gst-rate" value={formData.gstRatePercent} onChange={(e) => setFormData({ ...formData, gstRatePercent: parseFloat(e.target.value) })}>
               {GST_RATE_OPTIONS.map((r) => (
                 <option key={r.value} value={r.value}>
                   {r.label}

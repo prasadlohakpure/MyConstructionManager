@@ -64,6 +64,10 @@ jobs:
         working-directory: frontend
         run: npx esbuild src/main.jsx src/App.jsx src/*.jsx src/components/*.tsx src/lib/*.ts --bundle=false --outdir=/tmp/frontend-lint --loader:.js=jsx --loader:.jsx=jsx --loader:.ts=ts --loader:.tsx=tsx --format=esm
 
+      - name: Check UI component imports and props
+        working-directory: frontend
+        run: node scripts/check-ui-imports.mjs
+
   frontend-build:
     runs-on: ubuntu-latest
     steps:
@@ -81,3 +85,30 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+  frontend-smoke-test:
+    needs: [frontend-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run headless UI smoke test
+        working-directory: frontend
+        run: node scripts/smoke-test.cjs

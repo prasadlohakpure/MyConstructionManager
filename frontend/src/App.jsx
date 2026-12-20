@@ -83,7 +83,7 @@ export default function ConstructionManagerApp() {
             {screens.map((screen) => (
               <div
                 key={screen.key}
-                className={`hidden ${activeScreen === screen.key ? "block" : "hidden"}`}
+                className={activeScreen === screen.key ? "block" : "hidden"}
               >
                 <screen.Component />
               </div>

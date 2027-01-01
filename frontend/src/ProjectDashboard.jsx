@@ -1,17 +1,8 @@
 import React, { useState } from "react";
-import { Button } from "@/components/ui";
-import { Card } from "@/components/ui";
-import { CardContent } from "@/components/ui";
-import { CardHeader } from "@/components/ui";
-import { CardTitle } from "@/components/ui";
-import { Badge } from "@/components/ui";
-import { Separator } from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Label } from "@/components/ui";
-import { Select } from "@/components/ui";
+import { Plus } from "lucide-react";
 
 export default function ProjectDashboard() {
-  const [dashboardData, setDashboardData] = useState({
+  const [dashboardData] = useState({
     activeSdrs: 5,
     pendingInvoices: 3,
     overduePayments: 2,
@@ -28,108 +19,150 @@ export default function ProjectDashboard() {
     { id: "PROJ-003", name: "Residential Complex", status: "Planning", progress: 20 },
   ];
 
+  const visibleProjects = selectedProject
+    ? projects.filter((p) => p.id === selectedProject)
+    : projects;
+
+  const kpis = [
+    { label: "Active SDRs (7 Days)", value: dashboardData.activeSdrs, variant: "mcm-kpi-card--info", meta: "On-site reports" },
+    { label: "Pending Invoices", value: dashboardData.pendingInvoices, variant: "mcm-kpi-card--amber", meta: "Awaiting approval" },
+    { label: "Overdue Payments", value: dashboardData.overduePayments, variant: "mcm-kpi-card--amber", meta: "Follow up required" },
+    { label: "Retention Held", value: `₹${dashboardData.retentionHeld.toLocaleString("en-IN")}`, variant: "mcm-kpi-card--success", meta: "INR tabular ledger", currency: true },
+    { label: "Upcoming Milestones", value: dashboardData.upcomingMilestones, variant: "", meta: "Next 30 days" },
+    { label: "Recent Attendance", value: dashboardData.recentAttendance, variant: "mcm-kpi-card--success", meta: "Verified crew" },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight">
+          <h2
+            style={{
+              fontFamily: "var(--mcm-font-display)",
+              fontSize: "1.5rem",
+              fontWeight: 800,
+              margin: 0,
+            }}
+          >
             Project Dashboard
-          </h1>
-          <p className="text-sm text-muted-foreground">
+          </h2>
+          <p style={{ margin: "2px 0 0", fontSize: "0.86rem", color: "var(--mcm-text-muted)" }}>
             US-8.1 — Project Dashboard (GA, Must)
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Label htmlFor="project-filter">Filter by Project:</Label>
-          <Select id="project-filter" value={selectedProject} onChange={(e) => setSelectedProject(e.target.value)}>
+
+        <div className="mcm-field" style={{ marginBottom: 0, minWidth: 220 }}>
+          <label className="mcm-label" htmlFor="project-filter">
+            Filter by Project
+          </label>
+          <select
+            id="project-filter"
+            className="mcm-select"
+            value={selectedProject}
+            onChange={(e) => setSelectedProject(e.target.value)}
+          >
             <option value="">All Projects</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </Select>
+          </select>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        {[
-          { label: "Active SDRs (Last 7 Days)", value: dashboardData.activeSdrs, color: "bg-blue-50 text-blue-700 border-blue-200" },
-          { label: "Pending Invoices", value: dashboardData.pendingInvoices, color: "bg-amber-50 text-amber-700 border-amber-200" },
-          { label: "Overdue Payments", value: dashboardData.overduePayments, color: "bg-red-50 text-red-700 border-red-200" },
-          { label: "Retention Held (₹)", value: dashboardData.retentionHeld.toLocaleString(), color: "bg-green-50 text-green-700 border-green-200" },
-          { label: "Upcoming Milestones", value: dashboardData.upcomingMilestones, color: "bg-indigo-50 text-indigo-700 border-indigo-200" },
-          { label: "Recent Attendance", value: dashboardData.recentAttendance, color: "bg-cyan-50 text-cyan-700 border-cyan-200" },
-        ].map((card) => (
-          <Card key={card.label} className={card.color + " border"}>
-            <CardHeader>
-              <CardTitle className="text-lg font-bold">{card.value}</CardTitle>
-              <p className="text-xs">{card.label}</p>
-            </CardHeader>
-          </Card>
+      {/* KPI Grid */}
+      <div className="mcm-kpi-grid">
+        {kpis.map((card) => (
+          <div key={card.label} className={`mcm-card mcm-card-interactive mcm-kpi-card ${card.variant}`}>
+            <div className="mcm-kpi-label">{card.label}</div>
+            <div className={`mcm-kpi-value ${card.currency ? "mcm-currency" : ""}`}>
+              {card.value}
+            </div>
+            <div style={{ fontSize: "0.78rem", color: "var(--mcm-text-muted)" }}>
+              {card.meta}
+            </div>
+          </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg font-bold">Project List</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/50 text-sm font-medium">
-                      <th className="px-4 py-3">Project Name</th>
-                      <th className="px-4 py-3 text-center">Progress</th>
-                      <th className="px-4 py-3 text-center">Status</th>
+          <div className="mcm-card" style={{ padding: 0, overflow: "hidden" }}>
+            <div
+              style={{
+                padding: "18px 20px",
+                borderBottom: "1px solid var(--mcm-border-subtle)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <h3 style={{ fontFamily: "var(--mcm-font-display)", fontWeight: 700, fontSize: "1.05rem", margin: 0 }}>
+                Project List
+              </h3>
+              <span className="mcm-badge mcm-badge--enterprise">0NEX Portfolio</span>
+            </div>
+            <div className="mcm-table-wrap" style={{ border: "none", borderRadius: 0 }}>
+              <table className="mcm-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Progress</th>
+                    <th style={{ textAlign: "center" }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleProjects.map((p) => (
+                    <tr key={p.id}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{p.name}</div>
+                        <div className="mcm-mono" style={{ fontSize: "0.75rem", color: "var(--mcm-text-muted)" }}>
+                          {p.id}
+                        </div>
+                      </td>
+                      <td style={{ minWidth: 160 }}>
+                        <div className="mcm-progress-track">
+                          <div className="mcm-progress-fill" style={{ width: `${p.progress}%` }} />
+                        </div>
+                        <div className="mcm-mono" style={{ fontSize: "0.75rem", marginTop: 4, color: "var(--mcm-text-secondary)" }}>
+                          {p.progress}%
+                        </div>
+                      </td>
+                      <td style={{ textAlign: "center" }}>
+                        <span className={`mcm-badge ${p.status === "Active" ? "mcm-badge--success" : "mcm-badge--warning"}`}>
+                          {p.status}
+                        </span>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {projects.map((p) => (
-                      <tr key={p.id} className="border-b hover:bg-muted/30">
-                        <td className="px-4 py-3">{p.name}</td>
-                        <td className="px-4 py-3 text-center">
-                          <div className="h-2 w-full rounded-full bg-border">
-                            <div className={`h-full rounded-full bg-primary ${p.progress < 50 ? "bg-amber-500" : p.progress < 75 ? "bg-blue-500" : "bg-green-500"}`} style={{ width: `${p.progress}%` }} />
-                          </div>
-                          <span className="text-xs">{p.progress}%</span>
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <Badge variant={p.status === "Active" ? "success" : "warning"}>
-                            {p.status}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg font-bold">Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Button variant="default" className="w-full justify-start">
-                Create SDR
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                Create Invoice
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                Check Attendance
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                Mark Payment
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="mcm-card">
+            <h3 style={{ fontFamily: "var(--mcm-font-display)", fontWeight: 700, fontSize: "1.05rem", margin: "0 0 14px" }}>
+              Quick Actions
+            </h3>
+            <div className="flex flex-col gap-3">
+              <button type="button" className="mcm-btn mcm-btn-primary w-full justify-start">
+                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span>Create SDR</span>
+              </button>
+              <button type="button" className="mcm-btn mcm-btn-navy w-full justify-start">
+                Create GST Invoice
+              </button>
+              <button type="button" className="mcm-btn mcm-btn-secondary w-full justify-start">
+                Check Crew Attendance
+              </button>
+              <button type="button" className="mcm-btn mcm-btn-secondary w-full justify-start">
+                Mark UPI Payment
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

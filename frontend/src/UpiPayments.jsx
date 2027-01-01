@@ -1,24 +1,16 @@
 import React, { useState } from "react";
-import { Button } from "@/components/ui";
-import { Card } from "@/components/ui";
-import { CardContent } from "@/components/ui";
-import { CardHeader } from "@/components/ui";
-import { CardTitle } from "@/components/ui";
-import { Badge } from "@/components/ui";
-import { Separator } from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Label } from "@/components/ui";
-import { Select } from "@/components/ui";
 
 export default function UPIPayments() {
   const [invoiceId, setInvoiceId] = useState("");
   const [amount, setAmount] = useState("");
   const [upiId, setUpiId] = useState("");
   const [paymentStatus, setPaymentStatus] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   const handleGenerate = (e) => {
     e.preventDefault();
     if (!invoiceId || !amount) return;
+    setCopied(false);
     setPaymentStatus({
       status: "pending",
       invoiceId,
@@ -29,117 +21,122 @@ export default function UPIPayments() {
   };
 
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight">
+          <h2 style={{ fontFamily: "var(--mcm-font-display)", fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>
             UPI Payments
-          </h1>
-          <p className="text-sm text-muted-foreground">
+          </h2>
+          <p style={{ margin: "2px 0 0", fontSize: "0.86rem", color: "var(--mcm-text-muted)" }}>
             US-6.3 — UPI Payment Links / QR (GA, Must)
           </p>
         </div>
-        <Button variant="outline" size="sm">
+        <button
+          type="button"
+          className="mcm-btn mcm-btn-secondary mcm-btn-sm"
+          onClick={() => {
+            setInvoiceId("");
+            setAmount("");
+            setUpiId("");
+            setPaymentStatus(null);
+          }}
+        >
           New Payment
-        </Button>
+        </button>
       </div>
 
-      <Separator />
-
-      <form onSubmit={handleGenerate} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="invoice-id">Invoice ID</Label>
-            <Input
+      <div className="mcm-card">
+        <form onSubmit={handleGenerate} className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+          <div className="mcm-field" style={{ marginBottom: 0 }}>
+            <label className="mcm-label" htmlFor="invoice-id">Invoice ID</label>
+            <input
               id="invoice-id"
               type="text"
+              className="mcm-input mcm-mono"
               placeholder="INV-2026-001"
               value={invoiceId}
               onChange={(e) => setInvoiceId(e.target.value)}
               required
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="amount">Amount (₹)</Label>
-            <Input
+          <div className="mcm-field" style={{ marginBottom: 0 }}>
+            <label className="mcm-label" htmlFor="amount">Amount (₹)</label>
+            <input
               id="amount"
               type="number"
+              className="mcm-input mcm-currency"
               placeholder="0.00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="upi-id">UPI ID (optional)</Label>
-            <Input
+          <div className="mcm-field" style={{ marginBottom: 0 }}>
+            <label className="mcm-label" htmlFor="upi-id">UPI ID (optional)</label>
+            <input
               id="upi-id"
               type="text"
+              className="mcm-input mcm-mono"
               placeholder="merchant@upi"
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
             />
           </div>
-          <div className="flex items-end">
-            <Button type="submit" variant="default">
-              Generate Payment Link
-            </Button>
-          </div>
-        </div>
-      </form>
+          <button type="submit" className="mcm-btn mcm-btn-primary">
+            Generate Payment Link
+          </button>
+        </form>
+      </div>
 
       {paymentStatus && (
-        <Card className="p-6">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold">Payment Link Generated</CardTitle>
-            <Badge variant="warning" className="text-sm">
-              Payment Pending
-            </Badge>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Invoice ID</Label>
-                <p className="font-mono text-sm">{paymentStatus.invoiceId}</p>
+        <div className="space-y-4">
+          <div className="mcm-upi-card justify-between flex-wrap">
+            <div>
+              <div className="mcm-kpi-label">UPI Payment Link Ready</div>
+              <div
+                className="mcm-currency"
+                style={{
+                  fontFamily: "var(--mcm-font-display)",
+                  fontSize: "1.6rem",
+                  fontWeight: 800,
+                  marginTop: 4,
+                }}
+              >
+                ₹{paymentStatus.amount.toLocaleString("en-IN")}
               </div>
-              <div className="space-y-2">
-                <Label>Amount</Label>
-                <p className="font-mono text-sm">₹{paymentStatus.amount.toLocaleString()}</p>
-              </div>
-              <div className="space-y-2">
-                <Label>UPI ID</Label>
-                <p className="font-mono text-sm">{paymentStatus.upiId}</p>
-              </div>
-              <div className="space-y-2">
-                <Label>Status</Label>
-                <p className="text-sm font-medium text-amber-700">Pending</p>
+              <div className="mcm-mono" style={{ fontSize: "0.82rem", color: "var(--mcm-text-secondary)" }}>
+                {paymentStatus.invoiceId} → {paymentStatus.upiId}
               </div>
             </div>
+            <span className="mcm-badge mcm-badge--warning">● Payment Pending</span>
+          </div>
 
-            <div className="bg-muted/50 p-4 rounded-lg border border-border">
-              <Label htmlFor="upi-link" className="text-sm font-medium mb-2 block">
-                UPI Payment Link
-              </Label>
-              <div className="flex items-center gap-2">
-                <Input
-                  id="upi-link"
-                  type="text"
-                  value={paymentStatus.upiLink}
-                  readOnly
-                />
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    navigator.clipboard.writeText(paymentStatus.upiLink);
-                  }}
-                >
-                  Copy
-                </Button>
-              </div>
+          <div className="mcm-card space-y-3">
+            <label className="mcm-label" htmlFor="upi-link">
+              Deep Link URI (INR)
+            </label>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <input
+                id="upi-link"
+                type="text"
+                className="mcm-input mcm-mono flex-1"
+                value={paymentStatus.upiLink}
+                readOnly
+              />
+              <button
+                type="button"
+                className="mcm-btn mcm-btn-navy"
+                onClick={() => {
+                  navigator.clipboard?.writeText(paymentStatus.upiLink);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                }}
+              >
+                {copied ? "✓ Copied" : "Copy Link"}
+              </button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
     </div>
   );

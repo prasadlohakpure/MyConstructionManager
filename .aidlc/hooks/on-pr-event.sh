@@ -96,7 +96,7 @@ run_check() {
 }
 
 # 1. Direct local checks (NO LLM required)
-run_check "backend-lint (flake8)" "cd \"$REPO_ROOT/backend\" && flake8 ."
+run_check "backend-lint (flake8)" "cd \"$REPO_ROOT/backend\" && flake8 --exclude=.venv,__pycache__,.pytest_cache ."
 run_check "backend-test (pytest)" "cd \"$REPO_ROOT/backend\" && pytest"
 run_check "frontend-lint (esbuild)" "cd \"$REPO_ROOT/frontend\" && npx esbuild src/main.jsx src/App.jsx src/*.jsx src/components/*.tsx src/lib/*.ts --bundle=false --outdir=/tmp/frontend-lint --loader:.js=jsx --loader:.jsx=jsx --loader:.ts=ts --loader:.tsx=tsx --format=esm >/dev/null"
 run_check "frontend-imports (ui check)" "cd \"$REPO_ROOT/frontend\" && node scripts/check-ui-imports.mjs"
@@ -116,14 +116,15 @@ if [[ -n "$PR_NUMBER" ]] && command -v gh >/dev/null 2>&1; then
   fi
 fi
 
-# 3. Frontend screenshot check status
+# 3. Frontend screenshot capture & verification
 SCREENSHOT_NOTE="No frontend/ changes detected"
 if [[ "$FRONTEND_CHANGED" == true ]]; then
-  if [[ -d "$REPO_ROOT/frontend/dist/screenshots" ]]; then
+  echo "[post-pr-hook] Capturing UI screenshots for frontend/ changes..."
+  if (cd "$REPO_ROOT/frontend" && node scripts/capture-screenshots.cjs >/dev/null 2>&1); then
     COUNT="$(find "$REPO_ROOT/frontend/dist/screenshots" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ')"
-    SCREENSHOT_NOTE="frontend/ changed — ${COUNT} screenshot(s) present in frontend/dist/screenshots/"
+    SCREENSHOT_NOTE="📸 frontend/ changed — ${COUNT} screenshot(s) captured in \`frontend/dist/screenshots/\` (also uploaded as \`ui-screenshots\` artifact in GitHub Actions)"
   else
-    SCREENSHOT_NOTE="frontend/ changed — no screenshots found in frontend/dist/screenshots/"
+    SCREENSHOT_NOTE="⚠️ frontend/ changed — screenshot capture failed locally (check Playwright Chromium)"
   fi
 fi
 

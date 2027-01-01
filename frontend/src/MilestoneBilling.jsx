@@ -1,17 +1,7 @@
 import React, { useState } from "react";
-import { Button } from "@/components/ui";
-import { Card } from "@/components/ui";
-import { CardContent } from "@/components/ui";
-import { CardHeader } from "@/components/ui";
-import { CardTitle } from "@/components/ui";
-import { Badge } from "@/components/ui";
-import { Separator } from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Label } from "@/components/ui";
-import { Select } from "@/components/ui";
 
 export default function MilestoneBilling() {
-  const [milestones, setMilestones] = useState([
+  const [milestones] = useState([
     { id: 1, name: "Foundation", status: "Completed", amount: 500000, paid: 500000, due: 0, date: "2026-01-10" },
     { id: 2, name: "Structure", status: "In Progress", amount: 1200000, paid: 600000, due: 600000, date: "2026-02-15" },
     { id: 3, name: "Finishing", status: "Pending", amount: 800000, paid: 0, due: 800000, date: "2026-03-20" },
@@ -20,91 +10,109 @@ export default function MilestoneBilling() {
   const totalAmount = milestones.reduce((sum, m) => sum + m.amount, 0);
   const totalPaid = milestones.reduce((sum, m) => sum + m.paid, 0);
   const totalDue = milestones.reduce((sum, m) => sum + m.due, 0);
+  const paidPct = totalAmount > 0 ? Math.round((totalPaid / totalAmount) * 100) : 0;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight">
+          <h2 style={{ fontFamily: "var(--mcm-font-display)", fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>
             Milestone Billing
-          </h1>
-          <p className="text-sm text-muted-foreground">
+          </h2>
+          <p style={{ margin: "2px 0 0", fontSize: "0.86rem", color: "var(--mcm-text-muted)" }}>
             US-4.x — Milestone Billing (GA, Should)
           </p>
         </div>
-        <Button variant="outline" size="sm">
-          Add Milestone
-        </Button>
+        <button type="button" className="mcm-btn mcm-btn-primary mcm-btn-sm">
+          + Add Milestone
+        </button>
       </div>
 
-      <Separator />
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Total Amount</p>
-              <p className="text-2xl font-bold">₹{totalAmount.toLocaleString()}</p>
-            </div>
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-              ₹
-            </div>
+      <div className="mcm-kpi-grid">
+        <div className="mcm-card mcm-kpi-card">
+          <div className="mcm-kpi-label">Total Contract Value</div>
+          <div className="mcm-kpi-value mcm-currency">₹{totalAmount.toLocaleString("en-IN")}</div>
+          <div style={{ fontSize: "0.78rem", color: "var(--mcm-text-muted)" }}>{milestones.length} milestones</div>
+        </div>
+        <div className="mcm-card mcm-kpi-card mcm-kpi-card--success">
+          <div className="mcm-kpi-label">Total Paid</div>
+          <div className="mcm-kpi-value mcm-currency" style={{ color: "var(--mcm-success)" }}>
+            ₹{totalPaid.toLocaleString("en-IN")}
           </div>
-        </Card>
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Total Paid</p>
-              <p className="text-2xl font-bold text-green-600">₹{totalPaid.toLocaleString()}</p>
-            </div>
-            <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-              ₹
-            </div>
+          <div className="mcm-mono" style={{ fontSize: "0.78rem", color: "var(--mcm-text-muted)" }}>
+            {paidPct}% collected
           </div>
-        </Card>
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Total Due</p>
-              <p className="text-2xl font-bold text-red-600">₹{totalDue.toLocaleString()}</p>
-            </div>
-            <div className="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center text-red-600">
-              ₹
-            </div>
+        </div>
+        <div className="mcm-card mcm-kpi-card mcm-kpi-card--amber">
+          <div className="mcm-kpi-label">Total Due</div>
+          <div className="mcm-kpi-value mcm-currency" style={{ color: "var(--mcm-danger)" }}>
+            ₹{totalDue.toLocaleString("en-IN")}
           </div>
-        </Card>
+          <div style={{ fontSize: "0.78rem", color: "var(--mcm-text-muted)" }}>Outstanding balance</div>
+        </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm border-collapse">
+      <div className="mcm-card">
+        <div className="flex items-center justify-between mb-2">
+          <span className="mcm-kpi-label">Overall Collection Progress</span>
+          <span className="mcm-mono" style={{ fontWeight: 700, fontSize: "0.86rem" }}>{paidPct}%</span>
+        </div>
+        <div className="mcm-progress-track">
+          <div className="mcm-progress-fill" style={{ width: `${paidPct}%` }} />
+        </div>
+      </div>
+
+      <div className="mcm-table-wrap">
+        <table className="mcm-table">
           <thead>
-            <tr className="border-b bg-muted/50 text-sm font-medium">
-              <th className="px-4 py-3">Milestone</th>
-              <th className="px-4 py-3 text-center">Status</th>
-              <th className="px-4 py-3 text-right">Amount</th>
-              <th className="px-4 py-3 text-right">Paid</th>
-              <th className="px-4 py-3 text-right">Due</th>
-              <th className="px-4 py-3">Due Date</th>
-              <th className="px-4 py-3 text-center">Action</th>
+            <tr>
+              <th>Milestone</th>
+              <th style={{ textAlign: "center" }}>Status</th>
+              <th style={{ textAlign: "right" }}>Amount (₹)</th>
+              <th style={{ textAlign: "right" }}>Paid (₹)</th>
+              <th style={{ textAlign: "right" }}>Due (₹)</th>
+              <th>Due Date</th>
+              <th style={{ textAlign: "center" }}>Action</th>
             </tr>
           </thead>
           <tbody>
             {milestones.map((m) => (
-              <tr key={m.id} className="border-b hover:bg-muted/30">
-                <td className="px-4 py-3">{m.name}</td>
-                <td className="px-4 py-3 text-center">
-                  <Badge variant={m.status === "Completed" ? "success" : m.status === "In Progress" ? "warning" : "default"}>
+              <tr key={m.id}>
+                <td style={{ fontWeight: 600 }}>{m.name}</td>
+                <td style={{ textAlign: "center" }}>
+                  <span
+                    className={`mcm-badge ${
+                      m.status === "Completed"
+                        ? "mcm-badge--success"
+                        : m.status === "In Progress"
+                        ? "mcm-badge--warning"
+                        : "mcm-badge--info"
+                    }`}
+                  >
                     {m.status}
-                  </Badge>
+                  </span>
                 </td>
-                <td className="px-4 py-3 text-right font-mono">{m.amount.toLocaleString()}</td>
-                <td className="px-4 py-3 text-right font-mono">{m.paid.toLocaleString()}</td>
-                <td className="px-4 py-3 text-right font-mono text-red-600">{m.due.toLocaleString()}</td>
-                <td className="px-4 py-3 text-right font-mono">{m.date}</td>
-                <td className="px-4 py-3 text-center">
-                  <Button variant="outline" size="sm">
-                    Pay
-                  </Button>
+                <td className="mcm-currency" style={{ textAlign: "right" }}>
+                  ₹{m.amount.toLocaleString("en-IN")}
+                </td>
+                <td className="mcm-currency" style={{ textAlign: "right", color: "var(--mcm-success)" }}>
+                  ₹{m.paid.toLocaleString("en-IN")}
+                </td>
+                <td
+                  className="mcm-currency"
+                  style={{ textAlign: "right", color: m.due > 0 ? "var(--mcm-danger)" : "var(--mcm-text-muted)" }}
+                >
+                  ₹{m.due.toLocaleString("en-IN")}
+                </td>
+                <td className="mcm-mono" style={{ fontSize: "0.84rem" }}>{m.date}</td>
+                <td style={{ textAlign: "center" }}>
+                  <button
+                    type="button"
+                    disabled={m.due === 0}
+                    className="mcm-btn mcm-btn-secondary mcm-btn-sm"
+                  >
+                    {m.due === 0 ? "Settled" : "Pay"}
+                  </button>
                 </td>
               </tr>
             ))}

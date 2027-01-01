@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Camera } from "lucide-react";
 
 export default function SDRForm() {
   const [formData, setFormData] = useState({
@@ -235,7 +236,10 @@ export default function SDRForm() {
             className="mcm-dropzone w-full"
             onClick={() => console.log("Capture photo")}
           >
-            <div style={{ fontWeight: 600, fontSize: "0.95rem" }}>📷 Capture or Upload Site Photo</div>
+            <div className="flex items-center justify-center gap-2" style={{ fontWeight: 600, fontSize: "0.95rem" }}>
+              <Camera size={18} strokeWidth={2} aria-hidden="true" />
+              <span>Capture or Upload Site Photo</span>
+            </div>
             <div style={{ fontSize: "0.78rem", color: "var(--mcm-text-muted)", marginTop: 4 }}>
               44px+ field-ready tap target · Stored offline until synced
             </div>

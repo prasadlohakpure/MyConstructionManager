@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Plus } from "lucide-react";
 
 export default function ProjectDashboard() {
   const [dashboardData] = useState({
@@ -116,7 +117,7 @@ export default function ProjectDashboard() {
                     <tr key={p.id}>
                       <td>
                         <div style={{ fontWeight: 600 }}>{p.name}</div>
-                        <div className="mcm-mono" style={{ fontSize: "0.74rem", color: "var(--mcm-text-muted)" }}>
+                        <div className="mcm-mono" style={{ fontSize: "0.75rem", color: "var(--mcm-text-muted)" }}>
                           {p.id}
                         </div>
                       </td>
@@ -148,7 +149,8 @@ export default function ProjectDashboard() {
             </h3>
             <div className="flex flex-col gap-3">
               <button type="button" className="mcm-btn mcm-btn-primary w-full justify-start">
-                + Create SDR
+                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span>Create SDR</span>
               </button>
               <button type="button" className="mcm-btn mcm-btn-navy w-full justify-start">
                 Create GST Invoice

@@ -68,6 +68,25 @@ Toggle `data-theme` on `document.documentElement` using `ThemeSwitcher` from `fr
 - **Tables & Badges:** `.mcm-table-wrap`, `.mcm-table`, `.mcm-badge` (`--success`, `--warning`, `--danger`, `--info`, `--enterprise`), `.mcm-skeleton`.
 - **Typography & Accessibility:** `Plus Jakarta Sans` (`--mcm-font-display`), `Inter` (`--mcm-font-sans`), `JetBrains Mono` (`--mcm-font-mono`, `tabular-nums`), and `@media (prefers-reduced-motion: reduce)` respected automatically.
 
+### 5. Mandatory `/ui-ux-pro-max` Workflow & Metrics Gate
+Before shipping any UI change:
+1. **Query `/ui-ux-pro-max` first** (`scripts/search.py` with `--design-system` or targeted `--domain ux|icons|color`).
+2. **Use SVG icons only (`lucide-react`)** — zero emojis as UI icons.
+3. **Verify objective metrics** by running:
+   ```bash
+   cd frontend && node scripts/ui-metrics-audit.cjs
+   ```
+   **Release Gate Targets (WCAG 2.2 AA + `ui-ux-pro-max`):**
+   - Composite score: **≥ 90 / 100**
+   - Emoji-as-icon count: **0**
+   - Contrast failures (`light` & `dark`): **0** (`≥ 4.5:1` normal text, `≥ 3.0:1` large text)
+   - Mobile tap targets `< 44px` at `375px`: **0**
+   - Text `< 12px`: **0**
+   - Unlabeled interactive controls: **0**
+   - Horizontal overflow (`375px`, `768px`, `1024px`, `1440px`): **none**
+   - Uncaught page errors: **0**
+   - Iterate on tokens/CSS/icons until the score meets the gate and shows a clear margin improvement over the baseline.
+
 ## Script Paths
 
 Script paths in this skill and its `references/` are relative to the directory that contains this SKILL.md, not to the project: `scripts/<file>` is this skill's own `scripts/` folder, and `../<skill>/scripts/<file>` is a sibling sub-skill installed alongside it. Build the full path from that directory (Claude Code reports it as the skill's base directory when the skill loads) and keep the working directory at the project root — the scripts read and write project files such as `docs/brand-guidelines.md`, `assets/design-tokens.json` or `src/` relative to it.

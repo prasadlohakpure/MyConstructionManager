@@ -36,7 +36,8 @@ body {
 }
 
 .mcm-sidebar {
-  background: linear-gradient(180deg, var(--mcm-navy-950) 0%, var(--mcm-navy-900) 100%);
+  background-color: var(--mcm-navy-900);
+  background-image: linear-gradient(180deg, var(--mcm-navy-950) 0%, var(--mcm-navy-900) 100%);
   color: var(--mcm-text-on-dark);
   padding: 20px 14px;
   display: flex;
@@ -217,7 +218,8 @@ body {
 }
 
 .mcm-btn-primary {
-  background: linear-gradient(180deg, var(--mcm-amber-500) 0%, var(--mcm-amber-600) 100%);
+  background-color: #b45309;
+  background-image: linear-gradient(180deg, #b45309 0%, #92400e 100%);
   color: #ffffff;
   box-shadow: var(--mcm-shadow-cta);
 }
@@ -256,6 +258,9 @@ body {
 }
 
 .mcm-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 7px 14px;
   border: none;
   border-radius: 6px;
@@ -522,7 +527,7 @@ body {
   gap: 5px;
   padding: 4px 10px;
   border-radius: var(--mcm-radius-pill);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -579,6 +584,10 @@ body {
   }
   .mcm-main {
     padding: 16px 14px 84px;
+  }
+  .mcm-btn-sm,
+  .mcm-segmented-btn {
+    min-height: var(--mcm-tap-target);
   }
   .mcm-sticky-mobile-cta {
     position: fixed;

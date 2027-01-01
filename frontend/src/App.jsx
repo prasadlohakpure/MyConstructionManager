@@ -1,4 +1,14 @@
 import React, { useState } from "react";
+import {
+  LayoutDashboard,
+  SearchCheck,
+  Receipt,
+  ClipboardList,
+  Users,
+  IndianRupee,
+  Flag,
+  ShieldCheck,
+} from "lucide-react";
 import { ThemeSwitcher } from "./styles/App.jsx";
 import GSTInvoiceForm from "./GSTInvoiceForm";
 import GSTINValidator from "./GSTINValidator";
@@ -10,14 +20,14 @@ import ProjectDashboard from "./ProjectDashboard";
 import RoleBasedAccess from "./RoleBasedAccess";
 
 const SCREENS = [
-  { key: "dashboard", label: "Dashboard", tag: "US-8.1", icon: "📊", Component: ProjectDashboard },
-  { key: "gstin", label: "GSTIN Validator", tag: "US-1.2", icon: "🔍", Component: GSTINValidator },
-  { key: "invoice", label: "GST Invoice", tag: "US-1.1", icon: "🧾", Component: GSTInvoiceForm },
-  { key: "sdr", label: "Daily Report", tag: "US-2.1", icon: "📝", Component: SDRForm },
-  { key: "attendance", label: "Crew Attendance", tag: "US-3.1", icon: "👷", Component: CrewAttendance },
-  { key: "payments", label: "UPI Payments", tag: "US-6.3", icon: "₹", Component: UPIPayments },
-  { key: "milestones", label: "Milestones", tag: "US-4.x", icon: "🏁", Component: MilestoneBilling },
-  { key: "roles", label: "Roles & Access", tag: "US-8.2", icon: "🛡️", Component: RoleBasedAccess },
+  { key: "dashboard", label: "Dashboard", tag: "US-8.1", Icon: LayoutDashboard, Component: ProjectDashboard },
+  { key: "gstin", label: "GSTIN Validator", tag: "US-1.2", Icon: SearchCheck, Component: GSTINValidator },
+  { key: "invoice", label: "GST Invoice", tag: "US-1.1", Icon: Receipt, Component: GSTInvoiceForm },
+  { key: "sdr", label: "Daily Report", tag: "US-2.1", Icon: ClipboardList, Component: SDRForm },
+  { key: "attendance", label: "Crew Attendance", tag: "US-3.1", Icon: Users, Component: CrewAttendance },
+  { key: "payments", label: "UPI Payments", tag: "US-6.3", Icon: IndianRupee, Component: UPIPayments },
+  { key: "milestones", label: "Milestones", tag: "US-4.x", Icon: Flag, Component: MilestoneBilling },
+  { key: "roles", label: "Roles & Access", tag: "US-8.2", Icon: ShieldCheck, Component: RoleBasedAccess },
 ];
 
 export default function ConstructionManagerApp() {
@@ -42,7 +52,7 @@ export default function ConstructionManagerApp() {
             >
               MyConstruction
             </div>
-            <div style={{ fontSize: "0.72rem", color: "rgba(248, 250, 252, 0.62)" }}>
+            <div style={{ fontSize: "0.75rem", color: "rgba(248, 250, 252, 0.78)" }}>
               Nirmana Slate · GA v0.1.0
             </div>
           </div>
@@ -60,12 +70,12 @@ export default function ConstructionManagerApp() {
                 aria-current={isActive ? "page" : undefined}
               >
                 <span className="flex items-center gap-2.5">
-                  <span aria-hidden="true">{screen.icon}</span>
+                  <screen.Icon size={17} strokeWidth={1.9} aria-hidden="true" />
                   <span>{screen.label}</span>
                 </span>
                 <span
                   className="mcm-mono"
-                  style={{ fontSize: "0.68rem", opacity: isActive ? 0.95 : 0.5 }}
+                  style={{ fontSize: "0.75rem", opacity: isActive ? 0.95 : 0.78 }}
                 >
                   {screen.tag}
                 </span>
@@ -81,11 +91,19 @@ export default function ConstructionManagerApp() {
             borderRadius: "var(--mcm-radius-sm)",
             background: "rgba(255, 255, 255, 0.06)",
             border: "1px solid rgba(255, 255, 255, 0.08)",
-            fontSize: "0.74rem",
-            color: "rgba(248, 250, 252, 0.72)",
+            fontSize: "0.75rem",
+            color: "rgba(248, 250, 252, 0.82)",
           }}
         >
-          <span className="mcm-badge mcm-badge--enterprise" style={{ marginBottom: 6 }}>
+          <span
+            className="mcm-badge mcm-badge--enterprise"
+            style={{
+              marginBottom: 6,
+              background: "rgba(109, 40, 217, 0.38)",
+              color: "#e9d5ff",
+              borderColor: "rgba(216, 180, 254, 0.5)",
+            }}
+          >
             0NEX Flags
           </span>
           <div>Premium enterprise modules managed downstream.</div>

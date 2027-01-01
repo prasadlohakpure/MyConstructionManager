@@ -32,7 +32,7 @@
   /* --- Text Hierarchy --- */
   --mcm-text-primary: #0f172a;
   --mcm-text-secondary: #475569;
-  --mcm-text-muted: #64748b;
+  --mcm-text-muted: #475569;
   --mcm-text-on-dark: #f8fafc;
 
   /* --- Typography --- */
@@ -93,11 +93,16 @@
   --mcm-text-secondary: #cbd5e1;
   --mcm-text-muted: #94a3b8;
   --mcm-amber-50: rgba(217, 119, 6, 0.14);
-  --mcm-success-bg: rgba(21, 128, 61, 0.22);
-  --mcm-warning-bg: rgba(194, 65, 12, 0.24);
-  --mcm-danger-bg: rgba(185, 28, 28, 0.24);
-  --mcm-info-bg: rgba(3, 105, 161, 0.24);
-  --mcm-enterprise-bg: rgba(109, 40, 217, 0.24);
+  --mcm-success: #4ade80;
+  --mcm-success-bg: rgba(21, 128, 61, 0.28);
+  --mcm-warning: #fb923c;
+  --mcm-warning-bg: rgba(194, 65, 12, 0.28);
+  --mcm-danger: #f87171;
+  --mcm-danger-bg: rgba(185, 28, 28, 0.28);
+  --mcm-info: #38bdf8;
+  --mcm-info-bg: rgba(3, 105, 161, 0.28);
+  --mcm-enterprise: #d8b4fe;
+  --mcm-enterprise-bg: rgba(109, 40, 217, 0.34);
   --mcm-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --mcm-shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
 }

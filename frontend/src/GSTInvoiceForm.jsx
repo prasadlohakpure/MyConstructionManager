@@ -1,19 +1,9 @@
 import React, { useState } from "react";
-import { Button } from "@/components/ui";
-import { Card } from "@/components/ui";
-import { CardContent } from "@/components/ui";
-import { CardHeader } from "@/components/ui";
-import { CardTitle } from "@/components/ui";
-import { Badge } from "@/components/ui";
-import { Separator } from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Label } from "@/components/ui";
-import { Select } from "@/components/ui";
 
 const GST_RATE_OPTIONS = [
-  { value: 5, label: "5% - Affordable Housing" },
-  { value: 12, label: "12% - Other Construction" },
-  { value: 18, label: "18% - Works Contract" },
+  { value: 5, label: "5% — Affordable Housing" },
+  { value: 12, label: "12% — Other Construction" },
+  { value: 18, label: "18% — Works Contract" },
 ];
 
 const GST_STATE_CODES = [
@@ -25,7 +15,7 @@ const GST_STATE_CODES = [
   { code: "33", name: "Tamil Nadu" },
 ];
 
-const initialItem = {
+const createInitialItem = () => ({
   id: crypto.randomUUID(),
   description: "",
   hsnSac: "",
@@ -33,7 +23,7 @@ const initialItem = {
   unit: "pieces",
   rate: 0,
   amount: 0,
-};
+});
 
 export default function GSTInvoiceForm() {
   const [formData, setFormData] = useState({
@@ -42,7 +32,7 @@ export default function GSTInvoiceForm() {
     clientGstin: "",
     vendorGstin: "",
     companyStateCode: "27",
-    items: [initialItem],
+    items: [createInitialItem()],
     gstRatePercent: 12,
     placeOfSupplyStateCode: "",
     reverseCharge: false,
@@ -83,7 +73,7 @@ export default function GSTInvoiceForm() {
     if (!validateForm()) return;
     setSubmitting(true);
     setGeneratedPdfUrl(`/api/v1/invoices/${formData.invoiceNumber}/pdf`);
-    setTimeout(() => setSubmitting(false), 1500);
+    setTimeout(() => setSubmitting(false), 1200);
   };
 
   const totals = computeTotals();
@@ -91,23 +81,23 @@ export default function GSTInvoiceForm() {
   const addItem = () => {
     setFormData((prev) => ({
       ...prev,
-      items: [...prev.items, { ...initialItem, id: crypto.randomUUID() }],
+      items: [...prev.items, createInitialItem()],
     }));
   };
 
-  const removeItem = (index) => {
+  const removeItem = (idx) => {
     setFormData((prev) => ({
       ...prev,
-      items: prev.items.filter((_, i) => i !== index),
+      items: prev.items.filter((_, i) => i !== idx),
     }));
   };
 
-  const updateItem = (index, field, value) => {
+  const updateItem = (idx, field, value) => {
     setFormData((prev) => {
       const items = [...prev.items];
-      items[index] = { ...items[index], [field]: value };
+      items[idx] = { ...items[idx], [field]: value };
       if (field === "quantity" || field === "rate") {
-        items[index].amount = items[index].quantity * items[index].rate;
+        items[idx].amount = items[idx].quantity * items[idx].rate;
       }
       return { ...prev, items };
     });
@@ -117,233 +107,283 @@ export default function GSTInvoiceForm() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight">
+          <h2 style={{ fontFamily: "var(--mcm-font-display)", fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>
             GST Invoice Generation
-          </h1>
-          <p className="text-sm text-muted-foreground">
+          </h2>
+          <p style={{ margin: "2px 0 0", fontSize: "0.86rem", color: "var(--mcm-text-muted)" }}>
             US-1.1 — GST Invoice Generation from Project Work (GA, Must)
           </p>
         </div>
-        <Button variant="outline" size="sm">
+        <button
+          type="button"
+          className="mcm-btn mcm-btn-secondary mcm-btn-sm"
+          onClick={() => {
+            setGeneratedPdfUrl(null);
+            setValidationErrors({});
+          }}
+        >
           New Invoice
-        </Button>
+        </button>
       </div>
 
-      <Separator />
-
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="invoice-number">Invoice Number</Label>
-            <Input
-              id="invoice-number"
-              type="text"
-              value={formData.invoiceNumber}
-              onChange={(e) => setFormData({ ...formData, invoiceNumber: e.target.value })}
-              required
-            />
-            {validationErrors.invoiceNumber && (
-              <p className="text-xs text-red-600">{validationErrors.invoiceNumber}</p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="invoice-date">Invoice Date</Label>
-            <Input
-              id="invoice-date"
-              type="date"
-              value={formData.invoiceDate}
-              onChange={(e) => setFormData({ ...formData, invoiceDate: e.target.value })}
-              required
-            />
+        <div className="mcm-card">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="mcm-field">
+              <label className="mcm-label" htmlFor="invoice-number">Invoice Number</label>
+              <input
+                id="invoice-number"
+                type="text"
+                className={`mcm-input mcm-mono ${validationErrors.invoiceNumber ? "mcm-input--invalid" : ""}`}
+                placeholder="INV-2026-001"
+                value={formData.invoiceNumber}
+                onChange={(e) => setFormData({ ...formData, invoiceNumber: e.target.value })}
+                required
+              />
+              {validationErrors.invoiceNumber && (
+                <p style={{ color: "var(--mcm-danger)", fontSize: "0.78rem", margin: 0 }}>
+                  {validationErrors.invoiceNumber}
+                </p>
+              )}
+            </div>
+
+            <div className="mcm-field">
+              <label className="mcm-label" htmlFor="invoice-date">Invoice Date</label>
+              <input
+                id="invoice-date"
+                type="date"
+                className="mcm-input mcm-mono"
+                value={formData.invoiceDate}
+                onChange={(e) => setFormData({ ...formData, invoiceDate: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="mcm-field">
+              <label className="mcm-label" htmlFor="client-gstin">Client GSTIN</label>
+              <input
+                id="client-gstin"
+                type="text"
+                className={`mcm-input mcm-gstin ${validationErrors.clientGstin ? "mcm-input--invalid" : ""}`}
+                placeholder="27AAAPL1234C1Z2"
+                value={formData.clientGstin.toUpperCase()}
+                onChange={(e) => setFormData({ ...formData, clientGstin: e.target.value.toUpperCase() })}
+                required
+              />
+              {validationErrors.clientGstin && (
+                <p style={{ color: "var(--mcm-danger)", fontSize: "0.78rem", margin: 0 }}>
+                  {validationErrors.clientGstin}
+                </p>
+              )}
+            </div>
+
+            <div className="mcm-field">
+              <label className="mcm-label" htmlFor="vendor-gstin">Vendor GSTIN</label>
+              <input
+                id="vendor-gstin"
+                type="text"
+                className="mcm-input mcm-gstin"
+                placeholder="27AAAPL1234C1Z2"
+                value={formData.vendorGstin.toUpperCase()}
+                onChange={(e) => setFormData({ ...formData, vendorGstin: e.target.value.toUpperCase() })}
+                required
+              />
+            </div>
+
+            <div className="mcm-field" style={{ marginBottom: 0 }}>
+              <label className="mcm-label" htmlFor="company-state-code">Company State Code</label>
+              <select
+                id="company-state-code"
+                className="mcm-select"
+                value={formData.companyStateCode}
+                onChange={(e) => setFormData({ ...formData, companyStateCode: e.target.value })}
+              >
+                {GST_STATE_CODES.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    {s.code} - {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="mcm-field" style={{ marginBottom: 0 }}>
+              <label className="mcm-label" htmlFor="place-of-supply">Place of Supply State (optional)</label>
+              <select
+                id="place-of-supply"
+                className="mcm-select"
+                value={formData.placeOfSupplyStateCode || ""}
+                onChange={(e) => setFormData({ ...formData, placeOfSupplyStateCode: e.target.value || undefined })}
+              >
+                <option value="">Same as company state</option>
+                {GST_STATE_CODES.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    {s.code} - {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="client-gstin">Client GSTIN</Label>
-            <Input
-              id="client-gstin"
-              type="text"
-              placeholder="27AAAPL1234C1Z2"
-              value={formData.clientGstin.toUpperCase()}
-              onChange={(e) => setFormData({ ...formData, clientGstin: e.target.value.toUpperCase() })}
-              required
-            />
-            {validationErrors.clientGstin && (
-              <p className="text-xs text-red-600">{validationErrors.clientGstin}</p>
-            )}
+        {/* Line Items */}
+        <div className="mcm-card space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 style={{ fontFamily: "var(--mcm-font-display)", fontWeight: 700, fontSize: "1.05rem", margin: 0 }}>
+              Line Items
+            </h3>
+            <button type="button" className="mcm-btn mcm-btn-secondary mcm-btn-sm" onClick={addItem}>
+              + Add Item
+            </button>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="vendor-gstin">Vendor GSTIN</Label>
-            <Input
-              id="vendor-gstin"
-              type="text"
-              placeholder="27AAAPL1234C1Z2"
-              value={formData.vendorGstin.toUpperCase()}
-              onChange={(e) => setFormData({ ...formData, vendorGstin: e.target.value.toUpperCase() })}
-              required
-            />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="company-state-code">Company State Code</Label>
-            <Select id="company-state-code" value={formData.companyStateCode} onChange={(e) => setFormData({ ...formData, companyStateCode: e.target.value })}>
-              {GST_STATE_CODES.map((s) => (
-                <option key={s.code} value={s.code}>
-                  {s.code} - {s.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="place-of-supply">Place of Supply State (optional)</Label>
-            <Select id="place-of-supply" value={formData.placeOfSupplyStateCode || ""} onChange={(e) => setFormData({ ...formData, placeOfSupplyStateCode: e.target.value || undefined })}>
-              <option value="">Same as company state</option>
-              {GST_STATE_CODES.map((s) => (
-                <option key={s.code} value={s.code}>
-                  {s.code} - {s.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
+          {validationErrors.items && (
+            <p style={{ color: "var(--mcm-danger)", fontSize: "0.82rem", margin: 0 }}>
+              {validationErrors.items}
+            </p>
+          )}
 
-        <div>
-          <Label>Items</Label>
           {formData.items.map((item, idx) => (
-            <div key={item.id} className="flex flex-col gap-2 sm:flex-row sm:items-end gap-4 mb-3 border-b border-border pb-2 last:border-0">
-              <div className="flex-1">
-                <Label className="text-xs">Description</Label>
-                <Input
+            <div
+              key={item.id}
+              className="grid grid-cols-1 sm:grid-cols-[1fr_90px_80px_90px_110px_auto] gap-3 items-end pb-3"
+              style={{ borderBottom: "1px solid var(--mcm-border-subtle)" }}
+            >
+              <div>
+                <label className="mcm-label">Description</label>
+                <input
                   type="text"
-                  placeholder="Description"
+                  className="mcm-input"
+                  placeholder="Material or service"
                   value={item.description}
-                  onChange={(e) => updateItem(index, "description", e.target.value)}
+                  onChange={(e) => updateItem(idx, "description", e.target.value)}
                 />
               </div>
-              <div className="w-20">
-                <Label className="text-xs">HSN/SAC</Label>
-                <Input
+              <div>
+                <label className="mcm-label">HSN/SAC</label>
+                <input
                   type="text"
-                  placeholder="HSN/SAC"
+                  className="mcm-input mcm-mono"
+                  placeholder="9954"
                   value={item.hsnSac}
-                  onChange={(e) => updateItem(index, "hsnSac", e.target.value)}
+                  onChange={(e) => updateItem(idx, "hsnSac", e.target.value)}
                 />
               </div>
-              <div className="w-20">
-                <Label className="text-xs">Qty</Label>
-                <Input
+              <div>
+                <label className="mcm-label">Qty</label>
+                <input
                   type="number"
-                  placeholder="Qty"
+                  className="mcm-input mcm-currency"
                   value={item.quantity}
-                  onChange={(e) => updateItem(index, "quantity", parseFloat(e.target.value) || 0)}
+                  onChange={(e) => updateItem(idx, "quantity", parseFloat(e.target.value) || 0)}
                 />
               </div>
-              <div className="w-24">
-                <Label className="text-xs">Unit</Label>
-                <Input
+              <div>
+                <label className="mcm-label">Unit</label>
+                <input
                   type="text"
-                  placeholder="Unit"
+                  className="mcm-input"
                   value={item.unit}
-                  onChange={(e) => updateItem(index, "unit", e.target.value)}
+                  onChange={(e) => updateItem(idx, "unit", e.target.value)}
                 />
               </div>
-              <div className="w-28">
-                <Label className="text-xs">Rate (₹)</Label>
-                <Input
+              <div>
+                <label className="mcm-label">Rate (₹)</label>
+                <input
                   type="number"
-                  placeholder="Rate"
+                  className="mcm-input mcm-currency"
                   value={item.rate}
-                  onChange={(e) => updateItem(index, "rate", parseFloat(e.target.value) || 0)}
+                  onChange={(e) => updateItem(idx, "rate", parseFloat(e.target.value) || 0)}
                 />
               </div>
               <button
                 type="button"
-                onClick={() => removeItem(index)}
-                className="text-red-600 hover:text-red-700 font-medium"
+                onClick={() => removeItem(idx)}
+                className="mcm-btn mcm-btn-secondary mcm-btn-sm"
+                style={{ color: "var(--mcm-danger)", minHeight: "var(--mcm-tap-target)" }}
+                aria-label="Remove item"
               >
                 ×
               </button>
             </div>
           ))}
-          <button
-            type="button"
-            onClick={addItem}
-            className="flex items-center gap-2 mt-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 px-3 py-2 rounded-md"
-          >
-            + Add Item
-          </button>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="gst-rate">GST Rate (%)</Label>
-            <Select id="gst-rate" value={formData.gstRatePercent} onChange={(e) => setFormData({ ...formData, gstRatePercent: parseFloat(e.target.value) })}>
-              {GST_RATE_OPTIONS.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              id="reverse-charge"
-              type="checkbox"
-              checked={formData.reverseCharge}
-              onChange={(e) => setFormData({ ...formData, reverseCharge: e.target.checked })}
-            />
-            <Label htmlFor="reverse-charge" className="ml-2 text-sm font-medium">
-              Reverse Charge
-            </Label>
-          </div>
-        </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center pt-2">
+            <div className="mcm-field" style={{ marginBottom: 0 }}>
+              <label className="mcm-label" htmlFor="gst-rate">GST Rate (%)</label>
+              <select
+                id="gst-rate"
+                className="mcm-select"
+                value={formData.gstRatePercent}
+                onChange={(e) => setFormData({ ...formData, gstRatePercent: parseFloat(e.target.value) })}
+              >
+                {GST_RATE_OPTIONS.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        <div className="bg-muted/50 p-4 rounded-lg border border-border">
-          <h4 className="text-sm font-medium mb-3">Tax Summary</h4>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <span className="text-muted-foreground">Subtotal:</span>
-              <span className="float-right font-medium">{totals.subtotal.toFixed(2)}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">CGST:</span>
-              <span className="float-right font-medium">{totals.cgst.toFixed(2)}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">SGST:</span>
-              <span className="float-right font-medium">{totals.sgst.toFixed(2)}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">IGST:</span>
-              <span className="float-right font-medium">{totals.igst.toFixed(2)}</span>
-            </div>
-            <div className="col-span-2 border-t pt-2 font-bold">
-              <span>Total:</span>
-              <span className="float-right">{totals.total.toFixed(2)}</span>
-            </div>
+            <label
+              htmlFor="reverse-charge"
+              className="flex items-center gap-3 cursor-pointer"
+              style={{ minHeight: "var(--mcm-tap-target)", fontWeight: 600, fontSize: "0.9rem" }}
+            >
+              <input
+                id="reverse-charge"
+                type="checkbox"
+                checked={formData.reverseCharge}
+                onChange={(e) => setFormData({ ...formData, reverseCharge: e.target.checked })}
+                style={{ width: 18, height: 18, accentColor: "var(--mcm-amber-600)" }}
+              />
+              Reverse Charge (IGST)
+            </label>
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full py-3 px-6 bg-primary text-on-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed rounded-md font-medium transition-colors"
-        >
-          {submitting ? "Generating..." : "Generate GST Invoice & Download PDF"}
+        {/* Receipt-Style Tax Sheet */}
+        <div className="mcm-tax-sheet">
+          <div className="flex items-center justify-between mb-2">
+            <h4 style={{ fontFamily: "var(--mcm-font-display)", fontWeight: 700, fontSize: "1rem", margin: 0 }}>
+              GST Tax Summary
+            </h4>
+            <span className="mcm-badge mcm-badge--info mcm-mono">{formData.gstRatePercent}% Slab</span>
+          </div>
+          <div className="mcm-tax-row">
+            <span>Subtotal</span>
+            <span className="mcm-currency">₹{totals.subtotal.toFixed(2)}</span>
+          </div>
+          <div className="mcm-tax-row">
+            <span>CGST</span>
+            <span className="mcm-currency">₹{totals.cgst.toFixed(2)}</span>
+          </div>
+          <div className="mcm-tax-row">
+            <span>SGST</span>
+            <span className="mcm-currency">₹{totals.sgst.toFixed(2)}</span>
+          </div>
+          <div className="mcm-tax-row">
+            <span>IGST</span>
+            <span className="mcm-currency">₹{totals.igst.toFixed(2)}</span>
+          </div>
+          <div className="mcm-tax-total">
+            <span>Grand Total</span>
+            <span className="mcm-currency">₹{totals.total.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <button type="submit" disabled={submitting} className="mcm-btn mcm-btn-primary w-full">
+          {submitting ? "Generating Invoice PDF..." : "Generate GST Invoice & Download PDF"}
         </button>
 
         {generatedPdfUrl && (
-          <div className="mt-4">
-            <h3 className="text-sm font-medium">Generated Invoice</h3>
-            <a
-              href={generatedPdfUrl}
-              download
-              target="_blank"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-md font-medium text-sm"
-            >
+          <div className="mcm-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="mcm-badge mcm-badge--success">✓ Invoice Ready</div>
+              <p className="mcm-mono" style={{ margin: "6px 0 0", fontSize: "0.84rem", color: "var(--mcm-text-secondary)" }}>
+                {generatedPdfUrl}
+              </p>
+            </div>
+            <a href={generatedPdfUrl} download target="_blank" rel="noreferrer" className="mcm-btn mcm-btn-navy">
               Download PDF Invoice
             </a>
           </div>

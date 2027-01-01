@@ -1,14 +1,4 @@
 import React, { useState } from "react";
-import { Button } from "@/components/ui";
-import { Card } from "@/components/ui";
-import { CardContent } from "@/components/ui";
-import { CardHeader } from "@/components/ui";
-import { CardTitle } from "@/components/ui";
-import { Badge } from "@/components/ui";
-import { Separator } from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Label } from "@/components/ui";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui";
 
 export default function GSTINValidator() {
   const [gstin, setGstin] = useState("");
@@ -18,7 +8,6 @@ export default function GSTINValidator() {
     e.preventDefault();
     if (!gstin) return;
     const gstinUpper = gstin.toUpperCase();
-    // GSTIN validation logic
     const isValid = /^[0-9]{2}[A-Z0-9]{13}[A-Z0-9]$/.test(gstinUpper);
     const stateCode = gstinUpper.substring(0, 2);
     const stateNames = {
@@ -39,36 +28,50 @@ export default function GSTINValidator() {
     setResult({
       valid: isValid,
       gstin: gstinUpper,
-      stateCode: stateCode,
+      stateCode,
       stateName: stateNames[stateCode] || "Unknown",
     });
   };
 
+  const inputStateClass = result
+    ? result.valid
+      ? "mcm-input--valid"
+      : "mcm-input--invalid"
+    : "";
+
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight">
+          <h2 style={{ fontFamily: "var(--mcm-font-display)", fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>
             GSTIN Validator
-          </h1>
-          <p className="text-sm text-muted-foreground">
+          </h2>
+          <p style={{ margin: "2px 0 0", fontSize: "0.86rem", color: "var(--mcm-text-muted)" }}>
             US-1.2 — GSTIN Validation (GA, Must)
           </p>
         </div>
-        <Button variant="outline" size="sm">
+        <button
+          type="button"
+          className="mcm-btn mcm-btn-secondary mcm-btn-sm"
+          onClick={() => {
+            setGstin("");
+            setResult(null);
+          }}
+        >
           New Validation
-        </Button>
+        </button>
       </div>
 
-      <Separator />
-
-      <form onSubmit={handleValidate} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="gstin-input">GSTIN Number</Label>
-            <Input
+      <div className="mcm-card">
+        <form onSubmit={handleValidate} className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-end">
+          <div className="mcm-field" style={{ marginBottom: 0 }}>
+            <label className="mcm-label" htmlFor="gstin-input">
+              GSTIN Number (15 characters)
+            </label>
+            <input
               id="gstin-input"
               type="text"
+              className={`mcm-input mcm-gstin ${inputStateClass}`}
               placeholder="27AAAPL1234C1Z2"
               value={gstin}
               onChange={(e) => setGstin(e.target.value.toUpperCase())}
@@ -76,45 +79,51 @@ export default function GSTINValidator() {
               maxLength={15}
             />
           </div>
-          <div className="flex items-end">
-            <Button type="submit" variant="default">
-              Validate GSTIN
-            </Button>
-          </div>
-        </div>
-      </form>
+          <button type="submit" className="mcm-btn mcm-btn-primary">
+            Validate GSTIN
+          </button>
+        </form>
+      </div>
 
       {result && (
-        <Card className={result.valid ? "border-green-200/50" : "border-red-200/50"}>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg font-bold">
+        <div
+          className="mcm-card"
+          style={{
+            borderLeft: `4px solid ${result.valid ? "var(--mcm-success)" : "var(--mcm-danger)"}`,
+          }}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3 style={{ fontFamily: "var(--mcm-font-display)", fontWeight: 700, fontSize: "1.1rem", margin: 0 }}>
               {result.valid ? "Valid GSTIN" : "Invalid GSTIN"}
-            </CardTitle>
-            <Badge
-              variant={result.valid ? "success" : "destructive"}
-            >
-              {result.valid ? "Valid" : "Invalid"}
-            </Badge>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>GSTIN Number</Label>
-              <p className="font-mono text-sm">{result.gstin}</p>
+            </h3>
+            <span className={`mcm-badge ${result.valid ? "mcm-badge--success" : "mcm-badge--danger"}`}>
+              {result.valid ? "✓ Valid" : "✕ Invalid"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <div className="mcm-kpi-label">GSTIN Number</div>
+              <p className="mcm-gstin" style={{ margin: "4px 0 0", fontWeight: 600 }}>{result.gstin}</p>
             </div>
-            <div className="space-y-2">
-              <Label>State Code</Label>
-              <p className="font-mono text-sm">{result.stateCode}</p>
+            <div>
+              <div className="mcm-kpi-label">State Code</div>
+              <p className="mcm-mono" style={{ margin: "4px 0 0", fontWeight: 600 }}>{result.stateCode}</p>
             </div>
-            <div className="space-y-2">
-              <Label>State Name</Label>
-              <p className="text-sm">{result.stateName}</p>
+            <div>
+              <div className="mcm-kpi-label">State Name</div>
+              <p style={{ margin: "4px 0 0", fontWeight: 500 }}>{result.stateName}</p>
             </div>
-            <div className="space-y-2">
-              <Label>State Jurisdiction</Label>
-              <p className="text-sm">{result.stateCode === "27" ? "Maharashtra - Mumbai" : "State jurisdiction based on state code"}</p>
+            <div>
+              <div className="mcm-kpi-label">State Jurisdiction</div>
+              <p style={{ margin: "4px 0 0", fontSize: "0.9rem", color: "var(--mcm-text-secondary)" }}>
+                {result.stateCode === "27"
+                  ? "Maharashtra - Mumbai"
+                  : "State jurisdiction based on state code"}
+              </p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
     </div>
   );

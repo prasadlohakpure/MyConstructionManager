@@ -37,6 +37,37 @@ Unified design skill: brand, tokens, UI, logo, CIP, slides, banners, social phot
 | Social media images/photos | Social Photos (built-in) | `references/social-photos-design.md` |
 | SVG icons, icon sets | Icon (built-in) | `references/icon-design.md` |
 
+## MyConstructionManager Theme — "Nirmana Slate & Safety Amber"
+
+Project-specific UI theme and UX implementation rules (source of truth: `THEME_IMPLEMENTATION.md` and `frontend/src/styles/`):
+
+### 1. Target Environments
+- **Site Field (Mobile/Tablet):** High-contrast `field-sunlight` mode (`[data-theme="field-sunlight"]`), `44px` minimum tap targets (`--mcm-tap-target`), sticky mobile CTA (`.mcm-sticky-mobile-cta`), and animated offline-sync pills (`.mcm-sync-pill--synced|--pending|--failed` with `.mcm-pulse-dot`) for `SDRForm.jsx`.
+- **Office / Accounting (Desktop):** Tabular-numeral `₹` formatting (`.mcm-currency`, `.mcm-mono`), GSTIN validation states (`.mcm-gstin`, `.mcm-input--valid`, `.mcm-input--invalid`), receipt-style GST breakdowns (`.mcm-tax-sheet`, `.mcm-tax-row`, `.mcm-tax-total`), and `0NEX` enterprise feature-flag badges (`.mcm-badge--enterprise`).
+
+### 2. Required Stylesheets & Import Order
+Place theme stylesheets in `frontend/src/styles/` and import them in `frontend/src/main.jsx` (or `frontend/src/App.jsx`) in this exact order:
+
+```jsx
+import './styles/design-tokens.css';
+import './styles/mcm-ui.css';
+```
+
+### 3. Theme Modes & Switcher
+Toggle `data-theme` on `document.documentElement` using `ThemeSwitcher` from `frontend/src/styles/App.jsx` (persisted in `localStorage` under `mcm-theme`):
+- `light` — Office Light (default): crisp slate `#f1f5f9` blueprint dot-grid canvas, white cards, navy `#0f2942` sidebar, amber `#d97706` CTAs.
+- `dark` — Night-Shift Dark (`[data-theme="dark"]`): deep navy `#0b1220` / `#111c30` surfaces with semantic alpha tints.
+- `field-sunlight` — Field Sunlight (`[data-theme="field-sunlight"]`): pure `#ffffff` canvas, `#000000` text, crisp `#0f172a` borders for outdoor legibility.
+
+### 4. Core Component Classes (`mcm-ui.css`)
+- **Shell & Navigation:** `.mcm-shell` (260px sticky sidebar + main grid), `.mcm-sidebar`, `.mcm-brand`, `.mcm-brand-mark`, `.mcm-nav-item` / `.is-active`, `.mcm-topbar` (glassmorphic sticky bar), `.mcm-main`.
+- **Cards & KPIs:** `.mcm-card`, `.mcm-card-interactive`, `.mcm-kpi-grid`, `.mcm-kpi-card` (`--amber`, `--success`, `--info`), `.mcm-kpi-label`, `.mcm-kpi-value`.
+- **Buttons & Segmented Controls:** `.mcm-btn` (`-primary`, `-secondary`, `-navy`, `-sm`), `.mcm-segmented`, `.mcm-segmented-btn` (`.is-selected`).
+- **Forms & Validation:** `.mcm-field`, `.mcm-label`, `.mcm-input` (`--valid`, `--invalid`), `.mcm-select`, `.mcm-textarea`, `.mcm-dropzone`, `.mcm-photo-strip`, `.mcm-photo-thumb`.
+- **Progress, GST & UPI:** `.mcm-progress-track`, `.mcm-progress-fill`, `.mcm-tax-sheet`, `.mcm-tax-row`, `.mcm-tax-total`, `.mcm-upi-card`.
+- **Tables & Badges:** `.mcm-table-wrap`, `.mcm-table`, `.mcm-badge` (`--success`, `--warning`, `--danger`, `--info`, `--enterprise`), `.mcm-skeleton`.
+- **Typography & Accessibility:** `Plus Jakarta Sans` (`--mcm-font-display`), `Inter` (`--mcm-font-sans`), `JetBrains Mono` (`--mcm-font-mono`, `tabular-nums`), and `@media (prefers-reduced-motion: reduce)` respected automatically.
+
 ## Script Paths
 
 Script paths in this skill and its `references/` are relative to the directory that contains this SKILL.md, not to the project: `scripts/<file>` is this skill's own `scripts/` folder, and `../<skill>/scripts/<file>` is a sibling sub-skill installed alongside it. Build the full path from that directory (Claude Code reports it as the skill's base directory when the skill loads) and keep the working directory at the project root — the scripts read and write project files such as `docs/brand-guidelines.md`, `assets/design-tokens.json` or `src/` relative to it.

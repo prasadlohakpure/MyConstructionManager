@@ -1,11 +1,5 @@
 import React, { useState } from "react";
-import { Button } from "@/components/ui";
-import { Card } from "@/components/ui";
-import { Badge } from "@/components/ui";
-import { CardContent } from "@/components/ui";
-import { CardHeader } from "@/components/ui";
-import { CardTitle } from "@/components/ui";
-import { Separator } from "@/components/ui";
+import { ThemeSwitcher } from "./styles/App.jsx";
 import GSTInvoiceForm from "./GSTInvoiceForm";
 import GSTINValidator from "./GSTINValidator";
 import SDRForm from "./SDRForm";
@@ -15,89 +9,167 @@ import UPIPayments from "./UpiPayments";
 import ProjectDashboard from "./ProjectDashboard";
 import RoleBasedAccess from "./RoleBasedAccess";
 
+const SCREENS = [
+  { key: "dashboard", label: "Dashboard", tag: "US-8.1", icon: "📊", Component: ProjectDashboard },
+  { key: "gstin", label: "GSTIN Validator", tag: "US-1.2", icon: "🔍", Component: GSTINValidator },
+  { key: "invoice", label: "GST Invoice", tag: "US-1.1", icon: "🧾", Component: GSTInvoiceForm },
+  { key: "sdr", label: "Daily Report", tag: "US-2.1", icon: "📝", Component: SDRForm },
+  { key: "attendance", label: "Crew Attendance", tag: "US-3.1", icon: "👷", Component: CrewAttendance },
+  { key: "payments", label: "UPI Payments", tag: "US-6.3", icon: "₹", Component: UPIPayments },
+  { key: "milestones", label: "Milestones", tag: "US-4.x", icon: "🏁", Component: MilestoneBilling },
+  { key: "roles", label: "Roles & Access", tag: "US-8.2", icon: "🛡️", Component: RoleBasedAccess },
+];
+
 export default function ConstructionManagerApp() {
   const [activeScreen, setActiveScreen] = useState("dashboard");
-
-  const screens = [
-    { key: "dashboard", label: "Dashboard", icon: "D", Component: ProjectDashboard },
-    { key: "gstin", label: "GSTIN Validator", icon: "G", Component: GSTINValidator },
-    { key: "invoice", label: "GST Invoice", icon: "I", Component: GSTInvoiceForm },
-    { key: "sdr", label: "Daily Report", icon: "S", Component: SDRForm },
-    { key: "attendance", label: "Crew Attendance", icon: "C", Component: CrewAttendance },
-    { key: "payments", label: "UPI Payments", icon: "P", Component: UPIPayments },
-    { key: "milestones", label: "Milestones", icon: "M", Component: MilestoneBilling },
-    { key: "roles", label: "Roles & Access", icon: "R", Component: RoleBasedAccess },
-  ];
+  const current = SCREENS.find((s) => s.key === activeScreen) || SCREENS[0];
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans">
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-        <div className="flex items-center justify-between px-6 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-on-primary font-bold text-sm">
-              CM
+    <div className="mcm-shell">
+      {/* Architectural Navy Sidebar */}
+      <aside className="mcm-sidebar" aria-label="Primary Navigation">
+        <div className="mcm-brand">
+          <div className="mcm-brand-mark" aria-hidden="true">CM</div>
+          <div>
+            <div
+              style={{
+                fontFamily: "var(--mcm-font-display)",
+                fontWeight: 800,
+                fontSize: "0.98rem",
+                lineHeight: 1.2,
+                color: "var(--mcm-text-on-dark)",
+              }}
+            >
+              MyConstruction
             </div>
-            <h1 className="font-heading text-xl font-bold tracking-tight">
-              MyConstructionManager
-            </h1>
+            <div style={{ fontSize: "0.72rem", color: "rgba(248, 250, 252, 0.62)" }}>
+              Nirmana Slate · GA v0.1.0
+            </div>
           </div>
-          <nav className="hidden md:flex items-center gap-2">
-            {screens.map((screen) => (
-              <Button
+        </div>
+
+        <nav className="flex flex-col gap-1">
+          {SCREENS.map((screen) => {
+            const isActive = activeScreen === screen.key;
+            return (
+              <button
                 key={screen.key}
-                variant={activeScreen === screen.key ? "default" : "ghost"}
-                size="sm"
+                type="button"
+                className={`mcm-nav-item ${isActive ? "is-active" : ""}`}
                 onClick={() => setActiveScreen(screen.key)}
+                aria-current={isActive ? "page" : undefined}
               >
-                {screen.label}
-              </Button>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm">
-              ☰
-            </Button>
-          </div>
-        </div>
-      </header>
+                <span className="flex items-center gap-2.5">
+                  <span aria-hidden="true">{screen.icon}</span>
+                  <span>{screen.label}</span>
+                </span>
+                <span
+                  className="mcm-mono"
+                  style={{ fontSize: "0.68rem", opacity: isActive ? 0.95 : 0.5 }}
+                >
+                  {screen.tag}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
 
-      <main className="flex-1 p-4 md:p-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div>
-              <h2 className="font-heading text-2xl font-bold tracking-tight">
-                {screens.find((s) => s.key === activeScreen)?.label}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Construction Management Dashboard — Indian Market SaaS
-              </p>
+        <div
+          style={{
+            marginTop: "auto",
+            padding: "12px",
+            borderRadius: "var(--mcm-radius-sm)",
+            background: "rgba(255, 255, 255, 0.06)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            fontSize: "0.74rem",
+            color: "rgba(248, 250, 252, 0.72)",
+          }}
+        >
+          <span className="mcm-badge mcm-badge--enterprise" style={{ marginBottom: 6 }}>
+            0NEX Flags
+          </span>
+          <div>Premium enterprise modules managed downstream.</div>
+        </div>
+      </aside>
+
+      {/* Main Content Column */}
+      <div className="flex flex-col min-h-screen min-w-0">
+        <header className="mcm-topbar">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1
+                style={{
+                  fontFamily: "var(--mcm-font-display)",
+                  fontWeight: 800,
+                  fontSize: "1.25rem",
+                  margin: 0,
+                  color: "var(--mcm-text-primary)",
+                }}
+              >
+                {current.label}
+              </h1>
+              <span className="mcm-badge mcm-badge--info mcm-mono">{current.tag}</span>
             </div>
-            <Button variant="outline" size="sm">
+            <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--mcm-text-muted)" }}>
+              Indian Construction Management SaaS · GST, INR &amp; Offline Field Ready
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            <ThemeSwitcher />
+            <button type="button" className="mcm-btn mcm-btn-secondary mcm-btn-sm">
               Export Report
-            </Button>
+            </button>
           </div>
+        </header>
 
-          <Separator />
-
-          <div className="mt-6">
-            {screens.map((screen) => (
-              <div
-                key={screen.key}
-                className={activeScreen === screen.key ? "block" : "hidden"}
-              >
-                <screen.Component />
-              </div>
-            ))}
-          </div>
+        {/* Mobile / Tablet Navigation Strip */}
+        <div
+          className="md:hidden overflow-x-auto px-4 pt-3 pb-1 flex gap-2"
+          aria-label="Mobile Navigation"
+        >
+          {SCREENS.map((screen) => (
+            <button
+              key={screen.key}
+              type="button"
+              className={`mcm-btn mcm-btn-sm shrink-0 ${
+                activeScreen === screen.key ? "mcm-btn-primary" : "mcm-btn-secondary"
+              }`}
+              onClick={() => setActiveScreen(screen.key)}
+            >
+              {screen.label}
+            </button>
+          ))}
         </div>
-      </main>
 
-      <footer className="border-t border-border bg-muted/50 py-4">
-        <div className="max-w-7xl mx-auto px-6 text-xs text-muted-foreground">
-          MyConstructionManager SaaS — Construction Management Dashboard (Indian Market SaaS)
-          &nbsp;|&nbsp; GA Version v0.1.0 &nbsp;|&nbsp; Premium features via 0NEX/0NEX-ProjectManager
-        </div>
-      </footer>
+        <main className="mcm-main flex-1">
+          {SCREENS.map((screen) => (
+            <div
+              key={screen.key}
+              className={activeScreen === screen.key ? "block" : "hidden"}
+            >
+              <screen.Component />
+            </div>
+          ))}
+        </main>
+
+        <footer
+          style={{
+            borderTop: "1px solid var(--mcm-border-subtle)",
+            background: "var(--mcm-bg-surface-subtle)",
+            padding: "14px 28px",
+            fontSize: "0.76rem",
+            color: "var(--mcm-text-muted)",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "8px",
+            justifyContent: "space-between",
+          }}
+        >
+          <span>MyConstructionManager — Nirmana Slate &amp; Safety Amber Theme</span>
+          <span className="mcm-mono">GA v0.1.0 · 0NEX Enterprise Ready</span>
+        </footer>
+      </div>
     </div>
   );
 }

@@ -1,13 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { Button } from "@/components/ui";
-import { Card } from "@/components/ui";
-import { CardContent } from "@/components/ui";
-import { CardHeader } from "@/components/ui";
-import { CardTitle } from "@/components/ui";
-import { Badge } from "@/components/ui";
-import { Separator } from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Label } from "@/components/ui";
 
 export default function CrewAttendance() {
   const [crew, setCrew] = useState([
@@ -17,7 +8,7 @@ export default function CrewAttendance() {
   ]);
   const [otpPin, setOtpPin] = useState("");
   const [attested, setAttested] = useState(false);
-  const [attestedBy, setAttestedBy] = useState("");
+  const [attestedBy] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState("");
@@ -29,15 +20,17 @@ export default function CrewAttendance() {
       const response = await fetch(`${BASE_URL}/labor`);
       if (response.ok) {
         const data = await response.json();
-        setCrew(data.map((l) => ({
-          id: l.labor_id,
-          name: l.name,
-          role: l.role,
-          subcontractor: l.subcontractor || "Unassigned",
-          checkedIn: false,
-          checkInTime: null,
-          checkOutTime: null,
-        })));
+        setCrew(
+          data.map((l) => ({
+            id: l.labor_id,
+            name: l.name,
+            role: l.role,
+            subcontractor: l.subcontractor || "Unassigned",
+            checkedIn: false,
+            checkInTime: null,
+            checkOutTime: null,
+          }))
+        );
       }
     } catch (err) {
       console.error("Failed to fetch labor:", err);
@@ -59,9 +52,8 @@ export default function CrewAttendance() {
         }),
       });
       if (response.ok) {
-        const result = await response.json();
-        setCrew((crew) =>
-          crew.map((w) =>
+        setCrew((prev) =>
+          prev.map((w) =>
             w.id === worker.id || w.labor_id === worker.labor_id
               ? { ...w, checkedIn: true, checkInTime: new Date().toISOString() }
               : w
@@ -88,9 +80,8 @@ export default function CrewAttendance() {
         }),
       });
       if (response.ok) {
-        const result = await response.json();
-        setCrew((crew) =>
-          crew.map((w) =>
+        setCrew((prev) =>
+          prev.map((w) =>
             w.id === worker.id || w.labor_id === worker.labor_id
               ? { ...w, checkedIn: false, checkOutTime: new Date().toISOString() }
               : w
@@ -130,91 +121,109 @@ export default function CrewAttendance() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight">
+          <h2 style={{ fontFamily: "var(--mcm-font-display)", fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>
             Shared-Phone Crew Attendance
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            US-3.1 & US-3.2 — Shared-Phone Crew Check-In/Check-Out with Supervisor OTP/PIN Attestation (GA, Must)
+          </h2>
+          <p style={{ margin: "2px 0 0", fontSize: "0.86rem", color: "var(--mcm-text-muted)" }}>
+            US-3.1 &amp; US-3.2 — Shared-Phone Check-In/Out with Supervisor OTP/PIN Attestation (GA, Must)
           </p>
         </div>
-        <Button variant="outline" size="sm">
+        <button type="button" className="mcm-btn mcm-btn-secondary mcm-btn-sm">
           Export Attendance (Payroll)
-        </Button>
+        </button>
       </div>
 
-      <Separator />
-
       {error && (
-        <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div
+          className="mcm-card"
+          style={{
+            background: "var(--mcm-danger-bg)",
+            borderColor: "var(--mcm-danger-border)",
+            color: "var(--mcm-danger)",
+            padding: "12px 16px",
+            fontWeight: 500,
+          }}
+        >
           {error}
         </div>
       )}
       {success && (
-        <div className="p-3 rounded-md bg-green-50 border border-green-200 text-green-700 text-sm">
+        <div
+          className="mcm-card"
+          style={{
+            background: "var(--mcm-success-bg)",
+            borderColor: "var(--mcm-success-border)",
+            color: "var(--mcm-success)",
+            padding: "12px 16px",
+            fontWeight: 500,
+          }}
+        >
           {success}
         </div>
       )}
 
-      <div className="flex items-center gap-4 mb-6">
-        <div className="flex-1">
-          <Label htmlFor="otp-pin">Supervisor OTP/PIN</Label>
-          <Input
-            id="otp-pin"
-            type="text"
-            value={otpPin}
-            onChange={(e) => setOtpPin(e.target.value)}
-            placeholder="Enter OTP/PIN"
-          />
+      <div className="mcm-card">
+        <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+          <div className="mcm-field flex-1" style={{ marginBottom: 0 }}>
+            <label className="mcm-label" htmlFor="otp-pin">
+              Supervisor OTP / PIN
+            </label>
+            <input
+              id="otp-pin"
+              type="text"
+              className="mcm-input mcm-mono"
+              value={otpPin}
+              onChange={(e) => setOtpPin(e.target.value)}
+              placeholder="Enter 4–6 digit OTP/PIN"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={attestAttendance}
+            disabled={!otpPin || loading}
+            className="mcm-btn mcm-btn-primary"
+          >
+            {loading ? "Attesting..." : "Attest Attendance"}
+          </button>
+          {attested && (
+            <span className="mcm-badge mcm-badge--success">
+              ✓ Attested by {attestedBy || "Supervisor"}
+            </span>
+          )}
         </div>
-        <Button
-          type="button"
-          onClick={attestAttendance}
-          disabled={!otpPin || loading}
-          className="px-6"
-        >
-          {loading ? "Attesting..." : "Attest Attendance"}
-        </Button>
-        {attested && (
-          <span className="text-green-700 text-sm font-medium">
-            Attested by: {attestedBy || "Supervisor"}
-          </span>
-        )}
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm border-collapse">
+      <div className="mcm-table-wrap">
+        <table className="mcm-table">
           <thead>
-            <tr className="border-b bg-muted/50 text-sm font-medium">
-              <th className="px-4 py-3">Worker</th>
-              <th className="px-4 py-3">Role</th>
-              <th className="px-4 py-3">Subcontractor</th>
-              <th className="px-4 py-3 text-center">Status</th>
-              <th className="px-4 py-3 text-center">Action</th>
-              <th className="px-4 py-3 text-center">Check-in</th>
-              <th className="px-4 py-3 text-center">Check-out</th>
+            <tr>
+              <th>Worker</th>
+              <th>Role</th>
+              <th>Subcontractor</th>
+              <th style={{ textAlign: "center" }}>Status</th>
+              <th style={{ textAlign: "center" }}>Action</th>
+              <th style={{ textAlign: "center" }}>Check-in</th>
+              <th style={{ textAlign: "center" }}>Check-out</th>
             </tr>
           </thead>
           <tbody>
             {crew.map((worker) => (
-              <tr key={worker.id} className="border-b hover:bg-muted/50">
-                <td className="px-4 py-3">{worker.name}</td>
-                <td className="px-4 py-3">{worker.role}</td>
-                <td className="px-4 py-3">{worker.subcontractor}</td>
-                <td className="px-4 py-3 text-center">
-                  <span
-                    className={`text-sm font-medium ${
-                      worker.checkedIn ? "text-green-700" : "text-gray-500"
-                    }`}
-                  >
+              <tr key={worker.id}>
+                <td style={{ fontWeight: 600 }}>{worker.name}</td>
+                <td>{worker.role}</td>
+                <td style={{ color: "var(--mcm-text-secondary)" }}>{worker.subcontractor}</td>
+                <td style={{ textAlign: "center" }}>
+                  <span className={`mcm-badge ${worker.checkedIn ? "mcm-badge--success" : "mcm-badge--info"}`}>
                     {worker.checkedIn ? "✓ Checked In" : "○ Not Checked In"}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td style={{ textAlign: "center" }}>
                   {worker.checkedIn ? (
                     <button
                       type="button"
                       onClick={() => checkOut(worker)}
-                      className="px-3 py-1.5 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
+                      className="mcm-btn mcm-btn-secondary mcm-btn-sm"
+                      style={{ color: "var(--mcm-danger)", borderColor: "var(--mcm-danger-border)" }}
                     >
                       Check Out
                     </button>
@@ -222,17 +231,21 @@ export default function CrewAttendance() {
                     <button
                       type="button"
                       onClick={() => checkIn(worker)}
-                      className="px-3 py-1.5 text-sm bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
+                      className="mcm-btn mcm-btn-navy mcm-btn-sm"
                     >
                       Check In
                     </button>
                   )}
                 </td>
-                <td className="px-4 py-3 text-center">
-                  {worker.checkInTime ? new Date(worker.checkInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "-"}
+                <td className="mcm-mono" style={{ textAlign: "center", fontSize: "0.82rem" }}>
+                  {worker.checkInTime
+                    ? new Date(worker.checkInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    : "—"}
                 </td>
-                <td className="px-4 py-3 text-center">
-                  {worker.checkOutTime ? new Date(worker.checkOutTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "-"}
+                <td className="mcm-mono" style={{ textAlign: "center", fontSize: "0.82rem" }}>
+                  {worker.checkOutTime
+                    ? new Date(worker.checkOutTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    : "—"}
                 </td>
               </tr>
             ))}

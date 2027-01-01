@@ -1,0 +1,602 @@
+/* ==========================================================================
+   MyConstructionManager — UX Component Stylesheet
+   Path: frontend/src/styles/mcm-ui.css
+   Requires: ./design-tokens.css imported first
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--mcm-font-sans);
+  background-color: var(--mcm-bg-app);
+  background-image: var(--mcm-bg-blueprint-grid);
+  background-size: 20px 20px;
+  color: var(--mcm-text-primary);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.mcm-mono,
+.mcm-currency,
+.mcm-gstin {
+  font-family: var(--mcm-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* --- 1. App Shell (App.jsx) --- */
+.mcm-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.mcm-sidebar {
+  background: linear-gradient(180deg, var(--mcm-navy-950) 0%, var(--mcm-navy-900) 100%);
+  color: var(--mcm-text-on-dark);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mcm-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 8px;
+}
+
+.mcm-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--mcm-radius-sm);
+  background: linear-gradient(135deg, var(--mcm-amber-500), var(--mcm-amber-700));
+  display: grid;
+  place-items: center;
+  font-family: var(--mcm-font-display);
+  font-weight: 800;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  flex-shrink: 0;
+}
+
+.mcm-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--mcm-radius-sm);
+  color: rgba(248, 250, 252, 0.78);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.92rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: background var(--mcm-duration-fast) var(--mcm-ease-snap),
+              color var(--mcm-duration-fast) var(--mcm-ease-snap),
+              transform var(--mcm-duration-fast) var(--mcm-ease-spring);
+}
+
+.mcm-nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  transform: translateX(3px);
+}
+
+.mcm-nav-item.is-active {
+  background: rgba(217, 119, 6, 0.18);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--mcm-amber-500);
+}
+
+.mcm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--mcm-bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--mcm-border-subtle);
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.mcm-main {
+  padding: 24px 28px 56px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* --- 2. Cards & KPI Grid (ProjectDashboard.jsx) --- */
+.mcm-card {
+  background: var(--mcm-bg-surface);
+  border: 1px solid var(--mcm-border-subtle);
+  border-radius: var(--mcm-radius-md);
+  padding: 20px;
+  box-shadow: var(--mcm-shadow-sm);
+  transition: transform var(--mcm-duration-base) var(--mcm-ease-spring),
+              box-shadow var(--mcm-duration-base) var(--mcm-ease-spring),
+              border-color var(--mcm-duration-fast) ease;
+}
+
+.mcm-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mcm-shadow-md);
+  border-color: var(--mcm-border-strong);
+}
+
+.mcm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.mcm-kpi-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 20px;
+  border-left: 4px solid var(--mcm-navy-900);
+}
+
+.mcm-kpi-card--amber { border-left-color: var(--mcm-amber-600); }
+.mcm-kpi-card--success { border-left-color: var(--mcm-success); }
+.mcm-kpi-card--info { border-left-color: var(--mcm-info); }
+
+.mcm-kpi-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mcm-text-muted);
+}
+
+.mcm-kpi-value {
+  font-family: var(--mcm-font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin: 6px 0 4px;
+  color: var(--mcm-text-primary);
+}
+
+/* --- 3. Buttons & Segmented Controls --- */
+.mcm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--mcm-tap-target);
+  padding: 0 18px;
+  border-radius: var(--mcm-radius-sm);
+  font-family: var(--mcm-font-sans);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 110ms var(--mcm-ease-spring),
+              filter var(--mcm-duration-fast) ease,
+              background var(--mcm-duration-fast) ease;
+}
+
+.mcm-btn:active:not(:disabled) {
+  transform: scale(0.97) translateY(1px);
+}
+
+.mcm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mcm-btn-sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+
+.mcm-btn-primary {
+  background: linear-gradient(180deg, var(--mcm-amber-500) 0%, var(--mcm-amber-600) 100%);
+  color: #ffffff;
+  box-shadow: var(--mcm-shadow-cta);
+}
+
+.mcm-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.mcm-btn-secondary {
+  background: var(--mcm-bg-surface);
+  border-color: var(--mcm-border-strong);
+  color: var(--mcm-text-primary);
+  box-shadow: var(--mcm-shadow-xs);
+}
+
+.mcm-btn-secondary:hover:not(:disabled) {
+  background: var(--mcm-bg-surface-subtle);
+}
+
+.mcm-btn-navy {
+  background: var(--mcm-navy-900);
+  color: #ffffff;
+}
+
+.mcm-btn-navy:hover:not(:disabled) {
+  background: var(--mcm-navy-800);
+}
+
+.mcm-segmented {
+  display: inline-flex;
+  padding: 4px;
+  background: var(--mcm-bg-surface-subtle);
+  border: 1px solid var(--mcm-border-subtle);
+  border-radius: var(--mcm-radius-sm);
+  gap: 4px;
+}
+
+.mcm-segmented-btn {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mcm-text-secondary);
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all var(--mcm-duration-fast) var(--mcm-ease-snap);
+}
+
+.mcm-segmented-btn.is-selected {
+  background: var(--mcm-bg-surface);
+  color: var(--mcm-text-primary);
+  box-shadow: var(--mcm-shadow-xs);
+}
+
+/* --- 4. Offline Sync Pill (SDRForm.jsx) --- */
+.mcm-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--mcm-radius-pill);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.mcm-sync-pill--synced {
+  background: var(--mcm-success-bg);
+  color: var(--mcm-success);
+  border-color: var(--mcm-success-border);
+}
+
+.mcm-sync-pill--pending {
+  background: var(--mcm-warning-bg);
+  color: var(--mcm-warning);
+  border-color: var(--mcm-warning-border);
+}
+
+.mcm-sync-pill--failed {
+  background: var(--mcm-danger-bg);
+  color: var(--mcm-danger);
+  border-color: var(--mcm-danger-border);
+  animation: mcm-shake 0.36s var(--mcm-ease-snap);
+}
+
+.mcm-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  position: relative;
+}
+
+.mcm-sync-pill--pending .mcm-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  animation: mcm-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* --- 5. Inputs, GSTIN States & Photo Dropzone --- */
+.mcm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.mcm-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--mcm-text-secondary);
+}
+
+.mcm-input,
+.mcm-select,
+.mcm-textarea {
+  width: 100%;
+  min-height: var(--mcm-tap-target);
+  padding: 10px 14px;
+  border-radius: var(--mcm-radius-sm);
+  border: 1.5px solid var(--mcm-border-strong);
+  background: var(--mcm-bg-surface);
+  color: var(--mcm-text-primary);
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: border-color var(--mcm-duration-fast) ease,
+              box-shadow var(--mcm-duration-fast) ease;
+}
+
+.mcm-input:focus,
+.mcm-select:focus,
+.mcm-textarea:focus {
+  outline: none;
+  border-color: var(--mcm-amber-600);
+  box-shadow: 0 0 0 4px var(--mcm-border-focus);
+}
+
+.mcm-input--valid {
+  border-color: var(--mcm-success);
+}
+
+.mcm-input--invalid {
+  border-color: var(--mcm-danger);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+}
+
+.mcm-dropzone {
+  border: 2px dashed var(--mcm-border-strong);
+  border-radius: var(--mcm-radius-md);
+  background: var(--mcm-bg-surface-subtle);
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--mcm-duration-fast) ease;
+}
+
+.mcm-dropzone:hover,
+.mcm-dropzone.is-dragover {
+  border-color: var(--mcm-amber-600);
+  background: var(--mcm-amber-50);
+  transform: scale(1.005);
+}
+
+.mcm-photo-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mcm-photo-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--mcm-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--mcm-border-subtle);
+}
+
+.mcm-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s var(--mcm-ease-spring);
+}
+
+.mcm-photo-thumb:hover img {
+  transform: scale(1.06);
+}
+
+/* --- 6. Milestone Progress (MilestoneBilling.jsx) --- */
+.mcm-progress-track {
+  height: 10px;
+  background: var(--mcm-border-subtle);
+  border-radius: var(--mcm-radius-pill);
+  overflow: hidden;
+}
+
+.mcm-progress-fill {
+  height: 100%;
+  border-radius: var(--mcm-radius-pill);
+  background: linear-gradient(90deg, var(--mcm-navy-900) 0%, var(--mcm-amber-600) 100%);
+  position: relative;
+  transition: width 0.6s var(--mcm-ease-spring);
+}
+
+.mcm-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: mcm-shimmer 2.2s infinite;
+}
+
+/* --- 7. GST Tax Sheet & UPI Card (GSTInvoiceForm & UpiPayments) --- */
+.mcm-tax-sheet {
+  background: var(--mcm-bg-surface-subtle);
+  border: 1px solid var(--mcm-border-subtle);
+  border-radius: var(--mcm-radius-md);
+  padding: 20px;
+}
+
+.mcm-tax-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 0.92rem;
+  color: var(--mcm-text-secondary);
+}
+
+.mcm-tax-total {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--mcm-border-strong);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--mcm-font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--mcm-text-primary);
+}
+
+.mcm-upi-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--mcm-radius-md);
+  border: 1.5px solid var(--mcm-info);
+  background: linear-gradient(135deg, var(--mcm-info-bg) 0%, var(--mcm-bg-surface) 100%);
+}
+
+/* --- 8. Crew Attendance Table & Badges (CrewAttendance.jsx) --- */
+.mcm-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--mcm-border-subtle);
+  border-radius: var(--mcm-radius-md);
+  background: var(--mcm-bg-surface);
+}
+
+.mcm-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.mcm-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--mcm-bg-surface-subtle);
+  padding: 12px 16px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mcm-text-muted);
+  border-bottom: 1px solid var(--mcm-border-strong);
+}
+
+.mcm-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--mcm-border-subtle);
+  vertical-align: middle;
+}
+
+.mcm-table tbody tr {
+  transition: background var(--mcm-duration-fast) ease;
+}
+
+.mcm-table tbody tr:hover {
+  background: var(--mcm-bg-surface-subtle);
+}
+
+.mcm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--mcm-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.mcm-badge--success { background: var(--mcm-success-bg); color: var(--mcm-success); }
+.mcm-badge--warning { background: var(--mcm-warning-bg); color: var(--mcm-warning); }
+.mcm-badge--danger  { background: var(--mcm-danger-bg);  color: var(--mcm-danger); }
+.mcm-badge--info    { background: var(--mcm-info-bg);    color: var(--mcm-info); }
+.mcm-badge--enterprise {
+  background: var(--mcm-enterprise-bg);
+  color: var(--mcm-enterprise);
+  border: 1px solid var(--mcm-enterprise-border);
+}
+
+/* --- 9. Skeleton Loader & Keyframes --- */
+.mcm-skeleton {
+  border-radius: var(--mcm-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--mcm-border-subtle) 25%,
+    var(--mcm-bg-surface-subtle) 50%,
+    var(--mcm-border-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: mcm-skeleton-wave 1.5s infinite linear;
+}
+
+@keyframes mcm-ping {
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+@keyframes mcm-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes mcm-skeleton-wave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes mcm-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* --- 10. Responsive & Accessibility --- */
+@media (max-width: 900px) {
+  .mcm-shell {
+    grid-template-columns: 1fr;
+  }
+  .mcm-sidebar {
+    display: none;
+  }
+  .mcm-main {
+    padding: 16px 14px 84px;
+  }
+  .mcm-sticky-mobile-cta {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 16px;
+    background: var(--mcm-bg-glass);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--mcm-border-subtle);
+    z-index: 40;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

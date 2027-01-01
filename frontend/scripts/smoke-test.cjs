@@ -58,11 +58,11 @@ async function run() {
       throw new Error("Root element #root rendered empty (blank page)");
     }
 
-    // Click through every top nav screen to catch per-screen runtime crashes
-    const navButtons = page.locator("header nav button");
+    // Click through every sidebar nav screen to catch per-screen runtime crashes
+    const navButtons = page.locator("aside nav button");
     const count = await navButtons.count();
     if (count === 0) {
-      throw new Error("No navigation buttons found in header nav");
+      throw new Error("No navigation buttons found in sidebar nav");
     }
 
     for (let i = 0; i < count; i++) {

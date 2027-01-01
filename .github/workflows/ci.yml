@@ -89,6 +89,7 @@ jobs:
   frontend-smoke-test:
     needs: [frontend-build]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -112,3 +113,15 @@ jobs:
       - name: Run headless UI smoke test
         working-directory: frontend
         run: node scripts/smoke-test.cjs
+
+      - name: Capture UI screenshots
+        working-directory: frontend
+        run: node scripts/capture-screenshots.cjs
+
+      - name: Upload UI screenshots artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-screenshots
+          path: frontend/dist/screenshots/*.png
+          retention-days: 14
